@@ -385,6 +385,62 @@
   }
 
 
+
+  /* Viewer Committee & Sub-Committee Tabs */
+  .committee-viewer-tabs-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: #FCF8EE;
+    border: 1.5px solid var(--gold);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .committee-viewer-tab-btn {
+    background: #FFFDF9;
+    border: 1.5px solid var(--border-color);
+    border-bottom: 3px solid var(--primary);
+    border-radius: 8px;
+    padding: 8px 14px;
+    cursor: pointer;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    transition: all 0.18s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .committee-viewer-tab-btn:hover {
+    background: #FBF4E6;
+    border-color: var(--gold);
+  }
+  .committee-viewer-tab-btn.active {
+    background: var(--primary);
+    color: #FFF9F0;
+    border-color: var(--primary-dark);
+    border-bottom: 3px solid var(--gold-light);
+  }
+  .committee-viewer-tab-count {
+    background: rgba(126, 46, 34, 0.12);
+    color: var(--primary-dark);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 12px;
+  }
+  .committee-viewer-tab-btn.active .committee-viewer-tab-count {
+    background: var(--gold);
+    color: #2B1A08;
+  }
+  @media print {
+    .committee-viewer-tabs-bar {
+      display: none !important;
+    }
+  }
+
   /* Master Settings Exclusive Tab Bar */
   .master-tabs-bar {
     display: flex;
@@ -3782,6 +3838,13 @@
     saveData();
   }
 
+  let activeViewerCommitteeTab = '';
+
+  function selectViewerCommitteeTab(committeeName) {
+    activeViewerCommitteeTab = committeeName || '';
+    renderCommittees();
+  }
+
   function renderCommittees() {
     const container = document.getElementById('committeeCardsContainer');
     const allCommittees = Array.from(new Set([
@@ -3789,15 +3852,34 @@
       ...(appData.committeeAssignments || []).map(a => a.committee).filter(Boolean)
     ]));
     if (allCommittees.length === 0) {
+      activeViewerCommitteeTab = '';
       container.innerHTML = `<div class="panel">কোনো কমিটি বা উপ-কমিটি সেট করা হয়নি। সুপার অ্যাডমিন মাস্টার সেটিংস-এর ৩ নম্বর ট্যাব থেকে কমিটি ও সদস্য যুক্ত করুন।</div>`;
     } else {
-      container.innerHTML = allCommittees.map(cName => {
-        const members = (appData.committeeAssignments || []).filter(a => a.committee === cName);
-        const rows = members.length
-          ? members.map((m, idx) => `<tr><td>${idx + 1}</td><td><strong>${escapeHtml(m.member)}</strong></td><td><span class="status-pill status-approved">${escapeHtml(m.role)}</span></td><td>${escapeHtml(m.note || '-')}</td></tr>`).join('')
-          : `<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">এই কমিটি বা উপ-কমিটিতে এখনো কোনো সদস্য যুক্ত করা হয়নি।</td></tr>`;
-        return `<div class="panel"><h3>🏛️ ${escapeHtml(cName)}</h3><div class="table-responsive"><table><thead><tr><th>ক্রমিক</th><th>নাম ও মূল পদবি</th><th>কমিটিতে পদবি</th><th>মন্তব্য</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
-      }).join('');
+      if (!activeViewerCommitteeTab || !allCommittees.includes(activeViewerCommitteeTab)) {
+        activeViewerCommitteeTab = allCommittees[0];
+      }
+
+      const tabsBarHtml = `<div class="committee-viewer-tabs-bar no-print" role="tablist" aria-label="কমিটি ও উপ-কমিটি ট্যাব">` +
+        allCommittees.map(cName => {
+          const count = (appData.committeeAssignments || []).filter(a => a.committee === cName).length;
+          const isActive = cName === activeViewerCommitteeTab;
+          const encodedC = encodeURIComponent(cName);
+          return `<button type="button" class="committee-viewer-tab-btn${isActive ? ' active' : ''}" role="tab" aria-selected="${isActive ? 'true' : 'false'}" onclick="selectViewerCommitteeTab(decodeURIComponent('${encodedC}'))"><span>🏛️ ${escapeHtml(cName)}</span><span class="committee-viewer-tab-count">${count}</span></button>`;
+        }).join('') +
+        `</div>`;
+
+      const selectedCommittee = activeViewerCommitteeTab;
+      const members = (appData.committeeAssignments || []).filter(a => a.committee === selectedCommittee);
+      const rows = members.length
+        ? members.map((m, idx) => {
+            const pureName = String(m.member || '').replace(/\s*\([^()]*\)\s*$/, '').trim();
+            return `<tr><td>${idx + 1}</td><td><strong>${escapeHtml(pureName)}</strong></td><td><span class="status-pill status-approved">${escapeHtml(m.role)}</span></td><td>${escapeHtml(m.note || '-')}</td></tr>`;
+          }).join('')
+        : `<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">এই কমিটি বা উপ-কমিটিতে এখনো কোনো সদস্য যুক্ত করা হয়নি।</td></tr>`;
+
+      const activePanelHtml = `<div class="panel" id="viewerActiveCommitteePanel"><h3>🏛️ ${escapeHtml(selectedCommittee)}</h3><div class="table-responsive"><table><thead><tr><th>ক্রমিক</th><th>নাম</th><th>পদবি</th><th>মন্তব্য</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+
+      container.innerHTML = tabsBarHtml + activePanelHtml;
     }
 
     const adminBody = document.getElementById('adminCommitteeAssignmentsBody');
