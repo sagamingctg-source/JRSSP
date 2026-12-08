@@ -186,6 +186,30 @@
     flex-wrap: wrap;
   }
 
+  /* Discreet Floral Ornament Header Trigger */
+  .floral-header-trigger {
+    background: transparent;
+    border: 1px solid rgba(126, 46, 34, 0.22);
+    color: #8A5A44;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-size: 1.15rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.3s ease, color 0.3s ease, background 0.3s ease;
+    user-select: none;
+  }
+
+  .floral-header-trigger:hover {
+    color: var(--primary);
+    background: rgba(199, 141, 70, 0.14);
+    transform: rotate(35deg);
+  }
+
   /* Buttons */
   .btn {
     padding: 8px 14px;
@@ -309,6 +333,16 @@
     line-height: 1.4;
   }
 
+  .view-only-pill {
+    background: #EFE7D6;
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 14px;
+  }
+
   .stats-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -348,6 +382,52 @@
     border-bottom: 1px dashed var(--border-color);
     padding-bottom: 6px;
     line-height: 1.4;
+  }
+
+
+  /* Master Settings Exclusive Tab Bar */
+  .master-tabs-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: #FCF8EE;
+    border: 1.5px solid var(--gold);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .master-tab-btn {
+    background: #FFFDF9;
+    border: 1.5px solid var(--border-color);
+    border-bottom: 3px solid var(--primary);
+    border-radius: 8px;
+    padding: 8px 13px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    transition: all 0.18s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .master-tab-btn:hover {
+    background: #FBF4E6;
+    border-color: var(--gold);
+  }
+  .master-tab-btn.active {
+    background: var(--primary);
+    color: #FFF9F0;
+    border-color: var(--primary-dark);
+    border-bottom: 3px solid var(--gold-light);
+  }
+  #sec-settings .panel.master-tab-panel {
+    display: none;
+  }
+  #sec-settings .panel.master-tab-panel.active-master-tab {
+    display: block;
+    animation: fadeIn 0.2s ease;
   }
 
   /* Master Settings Sub-Menu Hub & Collapsible Sections */
@@ -543,6 +623,27 @@
     margin-bottom: 14px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;
   }
 
+  .selector-choice-btn {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border-color);
+    background: #FFFDF9;
+    color: var(--text-dark);
+    font-size: 0.98rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.2s ease;
+  }
+  .selector-choice-btn:hover {
+    border-color: var(--primary);
+    background: #FBF4E6;
+    color: var(--primary);
+  }
+
   @media (max-width: 820px) {
     .app-container { flex-direction: column; }
     nav.sidebar {
@@ -661,10 +762,10 @@
       </div>
     </div>
 
-    <div class="header-actions no-print">
+    <div class="header-actions no-print" id="headerActionsArea">
       <span id="adminStatusBadge" class="status-pill status-pending">সদস্য ভিউ</span>
-      <button class="btn btn-gold" id="viewerToggleBtn" onclick="handleViewerAuthClick()">👤 ভিউয়ার লগইন</button>
-      <button class="btn btn-primary" id="adminToggleBtn" onclick="handleAdminAuthClick()">🔐 সুপার অ্যাডমিন লগইন</button>
+      <button type="button" class="btn btn-danger btn-sm" id="sessionLogoutBtn" style="display:none;" onclick="logoutCurrentSession()">🚪 লগআউট</button>
+      <button type="button" class="floral-header-trigger" id="secretFlowerHeaderBtn" aria-label="" onclick="openPortalSelectorModal()">❀</button>
     </div>
   </div>
 </div>
@@ -842,89 +943,29 @@
       </div>
     </section>
 
-    <!-- 2. OPEN / VIEWER: COMMITTEES & SUB-COMMITTEES -->
+    <!-- 2. VIEW-ONLY: COMMITTEES & SUB-COMMITTEES -->
     <section id="sec-committees" class="section">
       <div class="section-header">
         <h2>কমিটি এবং পদসমূহ</h2>
-        <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-outline btn-sm" id="quickSettingJumpBtn" style="display:none;" onclick="jumpToCommitteeSettings()">⚙️ কমিটি ও পদবি সেটিংস</button>
+        <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <span class="view-only-pill">👁️ শুধুমাত্র ভিউ (View-Only)</span>
+          <button class="btn btn-outline btn-sm" id="quickSettingJumpBtn" style="display:none;" onclick="jumpToCommitteeSettings()">⚙️ মাস্টার সেটিংসে ব্যবস্থাপনা</button>
           <button class="btn btn-gold" onclick="triggerPrint('all')">🖨️ PDF / প্রিন্ট</button>
         </div>
-      </div>
-
-      <div class="panel no-print viewer-hide-edit">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px; border-bottom:1px dashed var(--border-color); padding-bottom:6px;">
-          <h3 style="border:none; margin:0; padding:0;">কমিটি বা উপকমিটিতে সদস্য যুক্ত করুন</h3>
-          <span style="font-size:0.83rem; color:var(--text-muted);">নতুন কমিটি/উপকমিটি বা পদবি যোগ করতে সুপার অ্যাডমিন &gt; মাস্টার সেটিংসে যান</span>
-        </div>
-        <form onsubmit="addCommitteeMember(event)">
-          <div class="form-grid">
-            <div class="form-group">
-              <label>কমিটি / উপকমিটি *</label>
-              <select id="cmCommittee" required></select>
-            </div>
-            <div class="form-group">
-              <label>সদস্যের নাম (মূল পদবিসহ) *</label>
-              <select id="cmMember" required onchange="autoFillMemberDefaultRole()"></select>
-            </div>
-            <div class="form-group">
-              <label>কমিটিতে পদবি *</label>
-              <select id="cmRole" required></select>
-            </div>
-            <div class="form-group">
-              <label>মন্তব্য / দায়িত্ব</label>
-              <input type="text" id="cmNote" placeholder="ঐচ্ছিক নোট">
-            </div>
-          </div>
-          <div style="margin-top:12px;">
-            <button type="submit" class="btn btn-primary">👥 যুক্ত করুন</button>
-          </div>
-        </form>
       </div>
 
       <div id="committeeCardsContainer"></div>
     </section>
 
-    <!-- 3. OPEN: EVENT SCHEDULE -->
+    <!-- 3. VIEW-ONLY: EVENT SCHEDULE -->
     <section id="sec-schedule" class="section">
       <div class="section-header">
         <h2>অনুষ্ঠানসূচি</h2>
-        <button class="btn btn-gold no-print" onclick="triggerPrint('all')">🖨️ PDF / প্রিন্ট</button>
-      </div>
-
-      <div class="panel no-print viewer-hide-edit">
-        <h3>নতুন কর্মসূচি যুক্ত করুন</h3>
-        <form onsubmit="addSchedule(event)">
-          <div class="form-grid">
-            <div class="form-group">
-              <label>তারিখ *</label>
-              <input type="date" id="schDate" required>
-            </div>
-            <div class="form-group">
-              <label>সময় *</label>
-              <input type="text" id="schTime" placeholder="যেমন: সকাল ১০:০০ - ১১:৩০" required>
-            </div>
-            <div class="form-group">
-              <label>কর্মসূচি / পর্ব *</label>
-              <input type="text" id="schTitle" placeholder="পর্বের নাম লিখুন" required>
-            </div>
-            <div class="form-group">
-              <label>স্থান / মঞ্চ</label>
-              <input type="text" id="schVenue" placeholder="স্থান">
-            </div>
-            <div class="form-group">
-              <label>দায়িত্বপ্রাপ্ত সদস্য</label>
-              <select id="schMember"></select>
-            </div>
-            <div class="form-group">
-              <label>বিবরণ</label>
-              <input type="text" id="schNote" placeholder="অতিথি বা বিবরণ">
-            </div>
-          </div>
-          <div style="margin-top:12px;">
-            <button type="submit" class="btn btn-primary">📅 সূচিতে যুক্ত করুন</button>
-          </div>
-        </form>
+        <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <span class="view-only-pill">👁️ শুধুমাত্র ভিউ (View-Only)</span>
+          <button class="btn btn-outline btn-sm" id="quickScheduleJumpBtn" style="display:none;" onclick="jumpToScheduleSettings()">⚙️ মাস্টার সেটিংসে অনুষ্ঠানসূচি</button>
+          <button class="btn btn-gold" onclick="triggerPrint('all')">🖨️ PDF / প্রিন্ট</button>
+        </div>
       </div>
 
       <div class="panel">
@@ -939,7 +980,6 @@
                 <th>স্থান</th>
                 <th>দায়িত্বপ্রাপ্ত</th>
                 <th>বিবরণ</th>
-                <th class="no-print viewer-hide-edit">অ্যাকশন</th>
               </tr>
             </thead>
             <tbody id="scheduleTableBody"></tbody>
@@ -1415,7 +1455,7 @@
       </div>
     </section>
 
-    <!-- 8. ADMIN ONLY: MASTER SETTINGS (Sub-option Hub + Auto-set Google Sheets Sync) -->
+    <!-- 8. ADMIN ONLY: MASTER SETTINGS (Sub-option Hub + Auto-set Google Sheets Sync + Committee & Schedule Management) -->
     <section id="sec-settings" class="section">
       <div class="section-header">
         <h2>⚙️ সুপার অ্যাডমিন মাস্টার সেটিংস</h2>
@@ -1425,42 +1465,22 @@
         </div>
       </div>
 
-      <!-- Clickable Sub-Option Hub inside Master Settings -->
-      <div class="panel no-print" style="background:#FCF8EE; border-color:var(--gold);">
-        <h3 style="margin-bottom:10px;">মাস্টার সেটিংস অপশনসমূহ (ক্লিক করে সরাসরি সেকশনে যান)</h3>
-        <div class="master-hub-grid" id="masterHubGrid">
-          <button type="button" class="master-hub-btn active" data-hub="branding" onclick="openMasterSubpanel('branding')">
-            <span>১. ব্যানার, লোগো ও পরিচিতি</span><span>›</span>
-          </button>
-          <button type="button" class="master-hub-btn" data-hub="members" onclick="openMasterSubpanel('members')">
-            <span>২. সদস্য তালিকা ও এক্সেল</span><span>›</span>
-          </button>
-          <button type="button" class="master-hub-btn" data-hub="committees" onclick="openMasterSubpanel('committees')">
-            <span>৩. কমিটি ও পদবিসমূহ</span><span>›</span>
-          </button>
-          <button type="button" class="master-hub-btn" data-hub="coupons" onclick="openMasterSubpanel('coupons')">
-            <span>৪. কুপনের মূল্য নির্ধারণ</span><span>›</span>
-          </button>
-          <button type="button" class="master-hub-btn" data-hub="income-cat" onclick="openMasterSubpanel('income-cat')">
-            <span>৫. আয়ের খাতসমূহ</span><span>›</span>
-          </button>
-          <button type="button" class="master-hub-btn" data-hub="expense-cat" onclick="openMasterSubpanel('expense-cat')">
-            <span>৬. ব্যয়ের খাতসমূহ</span><span>›</span>
-          </button>
-          <button type="button" class="master-hub-btn" data-hub="backup" onclick="openMasterSubpanel('backup')">
-            <span>৭. ব্যাকআপ ও রিস্টোর</span><span>›</span>
-          </button>
-          <button type="button" class="master-hub-btn" data-hub="sheet-sync" onclick="openMasterSubpanel('sheet-sync')">
-            <span>৮. Google Sheets Sync (নিচে)</span><span>›</span>
-          </button>
-          <button type="button" class="master-hub-btn" data-hub="viewer-control" onclick="openMasterSubpanel('viewer-control')">
-            <span>৯. ভিউয়ার পাসওয়ার্ড কন্ট্রোল</span><span>›</span>
-          </button>
-        </div>
+      <!-- Master Settings Tab Bar (Single Tab Active at a Time) -->
+      <div class="master-tabs-bar no-print" id="masterTabsBar" role="tablist">
+        <button type="button" class="master-tab-btn active" data-master-tab="branding" onclick="openMasterSubpanel('branding')">১. ব্যানার, লোগো ও পরিচিতি</button>
+        <button type="button" class="master-tab-btn" data-master-tab="members" onclick="openMasterSubpanel('members')">২. সদস্য তালিকা ও এক্সেল</button>
+        <button type="button" class="master-tab-btn" data-master-tab="committees" onclick="openMasterSubpanel('committees')">৩. কমিটি, উপ-কমিটি ও সদস্য সেট</button>
+        <button type="button" class="master-tab-btn" data-master-tab="coupons" onclick="openMasterSubpanel('coupons')">৪. কুপনের মূল্য নির্ধারণ</button>
+        <button type="button" class="master-tab-btn" data-master-tab="income-cat" onclick="openMasterSubpanel('income-cat')">৫. আয়ের খাতসমূহ</button>
+        <button type="button" class="master-tab-btn" data-master-tab="expense-cat" onclick="openMasterSubpanel('expense-cat')">৬. ব্যয়ের খাতসমূহ</button>
+        <button type="button" class="master-tab-btn" data-master-tab="backup" onclick="openMasterSubpanel('backup')">৭. ব্যাকআপ ও রিস্টোর</button>
+        <button type="button" class="master-tab-btn" data-master-tab="sheet-sync" onclick="openMasterSubpanel('sheet-sync')">৮. Google Sheets Sync</button>
+        <button type="button" class="master-tab-btn" data-master-tab="viewer-control" onclick="openMasterSubpanel('viewer-control')">৯. ভিউয়ার পাসওয়ার্ড কন্ট্রোল</button>
+        <button type="button" class="master-tab-btn" data-master-tab="schedule-mgmt" onclick="openMasterSubpanel('schedule-mgmt')">১০. অনুষ্ঠানসূচি সেট</button>
       </div>
 
       <!-- 1. Branding -->
-      <div class="panel" id="subpanel-branding">
+      <div class="panel master-tab-panel active-master-tab" id="subpanel-branding">
         <div class="master-subpanel-header" onclick="toggleMasterSubpanel('branding')">
           <h3>১. অনুষ্ঠান ব্যানার/লোগো ও আয়োজক সংগঠনের পরিচিতি</h3>
           <span class="btn btn-outline btn-sm" id="toggleBtn-branding">খোলা আছে ▾</span>
@@ -1511,7 +1531,7 @@
       </div>
 
       <!-- 2. Members with Name, Designation & Mobile + Excel Bulk Import/Export -->
-      <div class="panel" id="subpanel-members">
+      <div class="panel master-tab-panel" id="subpanel-members">
         <div class="master-subpanel-header" onclick="toggleMasterSubpanel('members')">
           <h3>২. সদস্যদের নামের তালিকা (পদবি ও মোবাইল সহকারে এবং এক্সেল ইমপোর্ট)</h3>
           <span class="btn btn-outline btn-sm" id="toggleBtn-members">খোলা আছে ▾</span>
@@ -1574,10 +1594,10 @@
         </div>
       </div>
 
-      <!-- 3. Expanded Committee, Sub-Committee & Role Settings -->
-      <div class="panel" id="subpanel-committees">
+      <!-- 3. Expanded Committee, Sub-Committee, Role & Member Assignment Settings -->
+      <div class="panel master-tab-panel" id="subpanel-committees">
         <div class="master-subpanel-header" onclick="toggleMasterSubpanel('committees')">
-          <h3>৩. কমিটি, উপ-কমিটি ও পদবিসমূহ সেটিংস (ড্রপডাউনের জন্য)</h3>
+          <h3>৩. কমিটি, উপ-কমিটি, পদবি ও সদস্য বিন্যাস সেটিংস (ভিউ পেজে অটো-ভিউ হবে)</h3>
           <span class="btn btn-outline btn-sm" id="toggleBtn-committees">খোলা আছে ▾</span>
         </div>
         <div class="master-subpanel-body" id="subpanelBody-committees">
@@ -1606,11 +1626,54 @@
               <div class="tag-list" id="roleNameTags"></div>
             </div>
           </div>
+
+          <!-- Super Admin Committee Member Assignment -->
+          <div style="margin-top:14px; background:#FFFDF9; border:1px solid var(--border-color); border-radius:8px; padding:14px;">
+            <strong style="color:var(--primary); display:block; margin-bottom:10px;">👥 কমিটি বা উপ-কমিটিতে সদস্য যুক্ত করুন (শুধু ভিউ পেজে প্রদর্শিত হবে)</strong>
+            <form onsubmit="addCommitteeMember(event)">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>কমিটি / উপ-কমিটি *</label>
+                  <select id="cmCommittee" required></select>
+                </div>
+                <div class="form-group">
+                  <label>সদস্যের নাম (মূল পদবিসহ) *</label>
+                  <select id="cmMember" required onchange="autoFillMemberDefaultRole()"></select>
+                </div>
+                <div class="form-group">
+                  <label>কমিটিতে পদবি *</label>
+                  <select id="cmRole" required></select>
+                </div>
+                <div class="form-group">
+                  <label>মন্তব্য / দায়িত্ব</label>
+                  <input type="text" id="cmNote" placeholder="ঐচ্ছিক নোট">
+                </div>
+              </div>
+              <div style="margin-top:10px;">
+                <button type="submit" class="btn btn-primary btn-sm">👥 কমিটিতে যুক্ত করুন</button>
+              </div>
+            </form>
+
+            <div class="table-responsive" style="margin-top:12px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>কমিটি / উপ-কমিটি</th>
+                    <th>সদস্যের নাম</th>
+                    <th>কমিটিতে পদবি</th>
+                    <th>মন্তব্য</th>
+                    <th>অ্যাকশন</th>
+                  </tr>
+                </thead>
+                <tbody id="adminCommitteeAssignmentsBody"></tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </div>
 
       <!-- 4. Coupon Tiers -->
-      <div class="panel" id="subpanel-coupons">
+      <div class="panel master-tab-panel" id="subpanel-coupons">
         <div class="master-subpanel-header" onclick="toggleMasterSubpanel('coupons')">
           <h3>৪. কুপনের মূল্য নির্ধারণ (ড্রপডাউনের জন্য)</h3>
           <span class="btn btn-outline btn-sm" id="toggleBtn-coupons">খোলা আছে ▾</span>
@@ -1634,7 +1697,7 @@
       </div>
 
       <!-- 5. Income Categories -->
-      <div class="panel" id="subpanel-income-cat">
+      <div class="panel master-tab-panel" id="subpanel-income-cat">
         <div class="master-subpanel-header" onclick="toggleMasterSubpanel('income-cat')">
           <h3>৫. আয়ের খাতসমূহ</h3>
           <span class="btn btn-outline btn-sm" id="toggleBtn-income-cat">খোলা আছে ▾</span>
@@ -1649,7 +1712,7 @@
       </div>
 
       <!-- 6. Expense Categories -->
-      <div class="panel" id="subpanel-expense-cat">
+      <div class="panel master-tab-panel" id="subpanel-expense-cat">
         <div class="master-subpanel-header" onclick="toggleMasterSubpanel('expense-cat')">
           <h3>৬. ব্যয়ের খাতসমূহ (অনুমোদনের সময় সেট করার জন্য)</h3>
           <span class="btn btn-outline btn-sm" id="toggleBtn-expense-cat">খোলা আছে ▾</span>
@@ -1664,7 +1727,7 @@
       </div>
 
       <!-- 7. Backup & Restore -->
-      <div class="panel" id="subpanel-backup">
+      <div class="panel master-tab-panel" id="subpanel-backup">
         <div class="master-subpanel-header" onclick="toggleMasterSubpanel('backup')">
           <h3>৭. সম্পূর্ণ ডেটা ব্যাকআপ ও রিস্টোর</h3>
           <span class="btn btn-outline btn-sm" id="toggleBtn-backup">খোলা আছে ▾</span>
@@ -1682,7 +1745,7 @@
       </div>
 
       <!-- 8. Google Sheets Sync (Placed at the bottom of Master Settings, auto-set capable) -->
-      <div class="panel" id="subpanel-sheet-sync" style="border-top:3px solid var(--success);">
+      <div class="panel master-tab-panel" id="subpanel-sheet-sync" style="border-top:3px solid var(--success);">
         <div class="master-subpanel-header" onclick="toggleMasterSubpanel('sheet-sync')">
           <h3>৮. ☁️ Google Sheets Auto-Sync সেটিংস (মাস্টার সেটিংস-এর নিচে)</h3>
           <span class="btn btn-outline btn-sm" id="toggleBtn-sheet-sync">খোলা আছে ▾</span>
@@ -1716,7 +1779,7 @@
       </div>
 
       <!-- 9. Viewer Password & Print Control from Member Roster (Member Name = Identity) -->
-      <div class="panel" id="subpanel-viewer-control" style="border-top:3px solid var(--gold);">
+      <div class="panel master-tab-panel" id="subpanel-viewer-control" style="border-top:3px solid var(--gold);">
         <div class="master-subpanel-header" onclick="toggleMasterSubpanel('viewer-control')">
           <h3>৯. 🔑 সদস্য তালিকা থেকে ভিউয়ার পাসওয়ার্ড ও প্রিন্ট কন্ট্রোল</h3>
           <span class="btn btn-outline btn-sm" id="toggleBtn-viewer-control">খোলা আছে ▾</span>
@@ -1773,8 +1836,89 @@
           </div>
         </div>
       </div>
+
+      <!-- 10. Event Schedule Management inside Master Settings (Schedule tab is View-Only) -->
+      <div class="panel master-tab-panel" id="subpanel-schedule-mgmt" style="border-top:3px solid var(--primary);">
+        <div class="master-subpanel-header" onclick="toggleMasterSubpanel('schedule-mgmt')">
+          <h3>১০. 📅 অনুষ্ঠানসূচি সেটিংস (অনুষ্ঠানসূচি ট্যাবে শুধু ভিউ হবে)</h3>
+          <span class="btn btn-outline btn-sm" id="toggleBtn-schedule-mgmt">খোলা আছে ▾</span>
+        </div>
+        <div class="master-subpanel-body" id="subpanelBody-schedule-mgmt">
+          <form onsubmit="addSchedule(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>তারিখ *</label>
+                <input type="date" id="schDate" required>
+              </div>
+              <div class="form-group">
+                <label>সময় *</label>
+                <input type="text" id="schTime" placeholder="যেমন: সকাল ১০:০০ - ১১:৩০" required>
+              </div>
+              <div class="form-group">
+                <label>কর্মসূচি / পর্ব *</label>
+                <input type="text" id="schTitle" placeholder="পর্বের নাম লিখুন" required>
+              </div>
+              <div class="form-group">
+                <label>স্থান / মঞ্চ</label>
+                <input type="text" id="schVenue" placeholder="স্থান">
+              </div>
+              <div class="form-group">
+                <label>দায়িত্বপ্রাপ্ত সদস্য</label>
+                <select id="schMember"></select>
+              </div>
+              <div class="form-group">
+                <label>বিবরণ</label>
+                <input type="text" id="schNote" placeholder="অতিথি বা বিবরণ">
+              </div>
+            </div>
+            <div style="margin-top:12px;">
+              <button type="submit" class="btn btn-primary">📅 সূচিতে যুক্ত করুন</button>
+            </div>
+          </form>
+
+          <div class="table-responsive" style="margin-top:14px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>তারিখ</th>
+                  <th>সময়</th>
+                  <th>কর্মসূচি</th>
+                  <th>স্থান</th>
+                  <th>দায়িত্বপ্রাপ্ত</th>
+                  <th>বিবরণ</th>
+                  <th>অ্যাকশন</th>
+                </tr>
+              </thead>
+              <tbody id="adminScheduleManageBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
+</div>
+
+<!-- DUAL LOGIN SELECTOR MODAL (Triggered by Secret Flower Ornament ❀ in Header) -->
+<div class="modal-backdrop" id="portalSelectorModal">
+  <div class="modal-box" style="max-width:400px;">
+    <div class="modal-header">
+      <h3 style="color:var(--primary);">প্রবেশের ধরন নির্বাচন করুন</h3>
+      <button class="btn btn-sm btn-outline" onclick="closePortalSelectorModal()">✕</button>
+    </div>
+    <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:12px;">
+      কোন পোর্টালে লগইন করতে চান তা নির্বাচন করুন:
+    </p>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <button type="button" class="selector-choice-btn" onclick="openViewerLoginFromSelector()">
+        <span>👤 ভিউয়ার লগইন</span>
+        <span>›</span>
+      </button>
+      <button type="button" class="selector-choice-btn" onclick="openAdminLoginFromSelector()">
+        <span>🔐 সুপার অ্যাডমিন লগইন</span>
+        <span>›</span>
+      </button>
+    </div>
+  </div>
 </div>
 
 <!-- ADMIN LOGIN MODAL -->
@@ -1787,8 +1931,9 @@
     <p style="font-size:0.9rem; margin-bottom:10px;">সুপার অ্যাডমিন পিন দিন (ডিফল্ট: <strong>1234</strong>):</p>
     <input type="password" id="adminPinInput" placeholder="পিন লিখুন" onkeyup="if(event.key==='Enter') verifyAdminPin()">
     <div style="margin-top:14px; display:flex; justify-content:flex-end; gap:8px;">
-      <button class="btn btn-outline" onclick="closeAdminModal()">বাতিল</button>
-      <button class="btn btn-primary" onclick="verifyAdminPin()">লগইন</button>
+      <button type="button" class="btn btn-outline" onclick="openPortalSelectorModal()">পেছনে</button>
+      <button type="button" class="btn btn-outline" onclick="closeAdminModal()">বাতিল</button>
+      <button type="button" class="btn btn-primary" onclick="verifyAdminPin()">লগইন</button>
     </div>
   </div>
 </div>
@@ -1812,8 +1957,9 @@
       <input type="password" id="viewerPassInput" placeholder="আপনার পাসওয়ার্ড লিখুন" onkeyup="if(event.key==='Enter') verifyViewerLogin()">
     </div>
     <div style="margin-top:14px; display:flex; justify-content:flex-end; gap:8px;">
-      <button class="btn btn-outline" onclick="closeViewerModal()">বাতিল</button>
-      <button class="btn btn-gold" onclick="verifyViewerLogin()">লগইন করুন</button>
+      <button type="button" class="btn btn-outline" onclick="openPortalSelectorModal()">পেছনে</button>
+      <button type="button" class="btn btn-outline" onclick="closeViewerModal()">বাতিল</button>
+      <button type="button" class="btn btn-gold" onclick="verifyViewerLogin()">লগইন করুন</button>
     </div>
   </div>
 </div>
@@ -2043,45 +2189,42 @@
     startTwoWaySyncWatcher();
   };
 
-  // Master Settings Sub-Panel Controls
+  // Master Settings Exclusive Tab Controls
+  let currentActiveMasterTab = 'branding';
+
   function openMasterSubpanel(key) {
-    document.querySelectorAll('.master-hub-btn').forEach(btn => {
-      btn.classList.toggle('active', btn.getAttribute('data-hub') === key);
+    currentActiveMasterTab = key;
+    document.querySelectorAll('.master-tab-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-master-tab') === key);
+    });
+    document.querySelectorAll('#sec-settings .panel.master-tab-panel').forEach(panel => {
+      panel.classList.toggle('active-master-tab', panel.id === 'subpanel-' + key);
     });
     const body = document.getElementById('subpanelBody-' + key);
     const btnLabel = document.getElementById('toggleBtn-' + key);
-    if (body && body.classList.contains('collapsed')) {
-      body.classList.remove('collapsed');
-      if (btnLabel) btnLabel.textContent = 'খোলা আছে ▾';
-    }
-    const targetPanel = document.getElementById('subpanel-' + key);
-    if (targetPanel) {
-      targetPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (body) body.classList.remove('collapsed');
+    if (btnLabel) btnLabel.textContent = 'ট্যাব সক্রিয়';
+    const tabsBar = document.getElementById('masterTabsBar');
+    if (tabsBar) {
+      tabsBar.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
   }
 
   function toggleMasterSubpanel(key) {
-    const body = document.getElementById('subpanelBody-' + key);
-    const btnLabel = document.getElementById('toggleBtn-' + key);
-    if (!body) return;
-    const willCollapse = !body.classList.contains('collapsed');
-    body.classList.toggle('collapsed', willCollapse);
-    if (btnLabel) btnLabel.textContent = willCollapse ? 'বন্ধ (ক্লিক করুন) ▸' : 'খোলা আছে ▾';
+    openMasterSubpanel(key);
   }
 
   function expandAllMasterSubpanels() {
-    document.querySelectorAll('.master-subpanel-body').forEach(el => el.classList.remove('collapsed'));
-    document.querySelectorAll('[id^="toggleBtn-"]').forEach(el => { el.textContent = 'খোলা আছে ▾'; });
+    openMasterSubpanel(currentActiveMasterTab || 'branding');
   }
 
   function collapseAllMasterSubpanels() {
-    document.querySelectorAll('.master-subpanel-body').forEach(el => el.classList.add('collapsed'));
-    document.querySelectorAll('[id^="toggleBtn-"]').forEach(el => { el.textContent = 'বন্ধ (ক্লিক করুন) ▸'; });
+    openMasterSubpanel('branding');
   }
 
   function switchTab(tabId, el) {
     const adminOnlyTabs = ['viewer-audit', 'approvals', 'settings'];
-    const viewerAllowedTabs = ['viewer-members', 'committees', 'coupons', 'dashboard', 'budget', 'sponsors'];
+    const viewerAllowedTabs = ['viewer-members', 'coupons', 'dashboard', 'budget', 'sponsors'];
     if (adminOnlyTabs.includes(tabId) && !isAdminLoggedIn) {
       alert('এই সেকশনটি শুধুমাত্র সুপার অ্যাডমিনের জন্য সংরক্ষিত।');
       return;
@@ -2099,6 +2242,7 @@
     if (tabId === 'budget') renderBudgetSection();
     if (tabId === 'sponsors') renderSponsors();
     if (tabId === 'committees') renderCommittees();
+    if (tabId === 'schedule') renderSchedules();
     if (tabId === 'viewer-members') renderViewerMembersSection();
   }
 
@@ -2107,6 +2251,13 @@
     const settingsNav = document.querySelector('.sidebar .nav-item[data-tab="settings"]');
     switchTab('settings', settingsNav);
     openMasterSubpanel('committees');
+  }
+
+  function jumpToScheduleSettings() {
+    if (!isAdminLoggedIn) return;
+    const settingsNav = document.querySelector('.sidebar .nav-item[data-tab="settings"]');
+    switchTab('settings', settingsNav);
+    openMasterSubpanel('schedule-mgmt');
   }
 
   function triggerPrint(mode) {
@@ -2348,8 +2499,39 @@
     }
   }
 
-  // Admin Auth
-  function handleAdminAuthClick() {
+  // Secret Flower Header Selector & Login Flows
+  function openPortalSelectorModal() {
+    closeAdminModal();
+    closeViewerModal();
+    document.getElementById('portalSelectorModal').classList.add('open');
+  }
+
+  function closePortalSelectorModal() {
+    document.getElementById('portalSelectorModal').classList.remove('open');
+  }
+
+  function openViewerLoginFromSelector() {
+    closePortalSelectorModal();
+    if (isAdminLoggedIn) {
+      alert('আপনি ইতিমধ্যেই সুপার অ্যাডমিন হিসেবে লগইন আছেন।');
+      return;
+    }
+    populateViewerLoginMemberDropdown();
+    const sel = document.getElementById('viewerMemberSelect');
+    const passInp = document.getElementById('viewerPassInput');
+    if (passInp) passInp.value = '';
+    document.getElementById('viewerModal').classList.add('open');
+    setTimeout(() => { if (sel) sel.focus(); }, 100);
+  }
+
+  function openAdminLoginFromSelector() {
+    closePortalSelectorModal();
+    document.getElementById('adminPinInput').value = '';
+    document.getElementById('adminModal').classList.add('open');
+    setTimeout(() => document.getElementById('adminPinInput').focus(), 100);
+  }
+
+  function logoutCurrentSession() {
     if (isAdminLoggedIn) {
       isAdminLoggedIn = false;
       document.body.classList.remove('admin-logged-in');
@@ -2362,9 +2544,11 @@
       updateAdminBadge();
       return;
     }
-    document.getElementById('adminPinInput').value = '';
-    document.getElementById('adminModal').classList.add('open');
-    setTimeout(() => document.getElementById('adminPinInput').focus(), 100);
+    if (activeViewerSession) {
+      recordViewerActivity(activeViewerSession, 'logout', 'ভিউয়ার সেশন থেকে লগআউট করেছেন');
+      activeViewerSession = null;
+      updateAdminBadge();
+    }
   }
 
   function closeAdminModal() {
@@ -2384,6 +2568,8 @@
       updateAdminBadge();
       renderApprovals();
       renderDashboard();
+      renderCommittees();
+      renderSchedules();
     } else {
       alert('ভুল পিন! সঠিক সুপার অ্যাডমিন পিন দিন।');
     }
@@ -2391,32 +2577,25 @@
 
   function updateAdminBadge() {
     const badge = document.getElementById('adminStatusBadge');
-    const btn = document.getElementById('adminToggleBtn');
-    const vBtn = document.getElementById('viewerToggleBtn');
+    const logoutBtn = document.getElementById('sessionLogoutBtn');
     const jumpBtn = document.getElementById('quickSettingJumpBtn');
+    const schJumpBtn = document.getElementById('quickScheduleJumpBtn');
+
     if (isAdminLoggedIn) {
       document.body.classList.remove('viewer-logged-in');
       badge.textContent = '🛡️ সুপার অ্যাডমিন সক্রিয়';
       badge.className = 'status-pill status-approved';
-      btn.textContent = '🚪 অ্যাডমিন লগআউট';
-      btn.className = 'btn btn-danger';
-      if (vBtn) {
-        vBtn.textContent = '👤 ভিউয়ার লগইন';
-        vBtn.className = 'btn btn-gold';
-      }
+      if (logoutBtn) logoutBtn.style.display = 'inline-flex';
       if (jumpBtn) jumpBtn.style.display = 'inline-flex';
+      if (schJumpBtn) schJumpBtn.style.display = 'inline-flex';
     } else if (activeViewerSession) {
       document.body.classList.add('viewer-logged-in');
       const printTag = activeViewerSession.allowPrint ? 'প্রিন্ট অনুমোদিত' : 'শুধু ভিউ';
       badge.textContent = `👤 ভিউয়ার: ${activeViewerSession.memberLabel} (${printTag})`;
       badge.className = 'status-pill status-approved';
-      btn.textContent = '🔐 সুপার অ্যাডমিন লগইন';
-      btn.className = 'btn btn-primary';
-      if (vBtn) {
-        vBtn.textContent = '🚪 ভিউয়ার লগআউট';
-        vBtn.className = 'btn btn-danger';
-      }
+      if (logoutBtn) logoutBtn.style.display = 'inline-flex';
       if (jumpBtn) jumpBtn.style.display = 'none';
+      if (schJumpBtn) schJumpBtn.style.display = 'none';
     } else {
       document.body.classList.remove('viewer-logged-in');
       const activeSec = document.querySelector('.section.active');
@@ -2427,13 +2606,9 @@
       }
       badge.textContent = 'সদস্য ভিউ';
       badge.className = 'status-pill status-pending';
-      btn.textContent = '🔐 সুপার অ্যাডমিন লগইন';
-      btn.className = 'btn btn-primary';
-      if (vBtn) {
-        vBtn.textContent = '👤 ভিউয়ার লগইন';
-        vBtn.className = 'btn btn-gold';
-      }
+      if (logoutBtn) logoutBtn.style.display = 'none';
       if (jumpBtn) jumpBtn.style.display = 'none';
+      if (schJumpBtn) schJumpBtn.style.display = 'none';
     }
   }
 
@@ -3596,24 +3771,58 @@
     closeEditModal();
   }
 
+  // Committees & Sub-Committees (View-Only in #sec-committees; Managed in Master Settings)
   function addCommitteeMember(e) {
     e.preventDefault();
+    if (!isAdminLoggedIn) return alert('শুধুমাত্র সুপার অ্যাডমিন কমিটি বা উপ-কমিটিতে সদস্য যুক্ত করতে পারেন।');
     const member = document.getElementById('cmMember').value;
     if (!member) return alert('সদস্য নির্বাচন করুন।');
     appData.committeeAssignments.push({ id: 'cm_' + Date.now(), committee: document.getElementById('cmCommittee').value, member, role: document.getElementById('cmRole').value, note: document.getElementById('cmNote').value.trim() });
     document.getElementById('cmNote').value = '';
     saveData();
   }
+
   function renderCommittees() {
     const container = document.getElementById('committeeCardsContainer');
-    if (appData.committeeNames.length === 0) { container.innerHTML = `<div class="panel">কোনো কমিটি নেই।</div>`; return; }
-    container.innerHTML = appData.committeeNames.map(cName => {
-      const members = appData.committeeAssignments.filter(a => a.committee === cName);
-      const rows = members.length ? members.map((m, idx) => `<tr><td>${idx + 1}</td><td><strong>${escapeHtml(m.member)}</strong></td><td><span class="status-pill status-approved">${escapeHtml(m.role)}</span></td><td>${escapeHtml(m.note || '-')}</td><td class="no-print viewer-hide-edit"><button class="btn btn-outline btn-sm" onclick="editCommitteeAssignment('${m.id}')">✏️</button><button class="btn btn-danger btn-sm" onclick="deleteItem('committeeAssignments', '${m.id}')">🗑️</button></td></tr>`).join('') : `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">কোনো সদস্য যুক্ত নেই।</td></tr>`;
-      return `<div class="panel"><h3>🏛️ ${escapeHtml(cName)}</h3><div class="table-responsive"><table><thead><tr><th>ক্রমিক</th><th>নাম ও মূল পদবি</th><th>কমিটিতে পদবি</th><th>মন্তব্য</th><th class="no-print viewer-hide-edit">অ্যাকশন</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
-    }).join('');
+    const allCommittees = Array.from(new Set([
+      ...(appData.committeeNames || []),
+      ...(appData.committeeAssignments || []).map(a => a.committee).filter(Boolean)
+    ]));
+    if (allCommittees.length === 0) {
+      container.innerHTML = `<div class="panel">কোনো কমিটি বা উপ-কমিটি সেট করা হয়নি। সুপার অ্যাডমিন মাস্টার সেটিংস-এর ৩ নম্বর ট্যাব থেকে কমিটি ও সদস্য যুক্ত করুন।</div>`;
+    } else {
+      container.innerHTML = allCommittees.map(cName => {
+        const members = (appData.committeeAssignments || []).filter(a => a.committee === cName);
+        const rows = members.length
+          ? members.map((m, idx) => `<tr><td>${idx + 1}</td><td><strong>${escapeHtml(m.member)}</strong></td><td><span class="status-pill status-approved">${escapeHtml(m.role)}</span></td><td>${escapeHtml(m.note || '-')}</td></tr>`).join('')
+          : `<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">এই কমিটি বা উপ-কমিটিতে এখনো কোনো সদস্য যুক্ত করা হয়নি।</td></tr>`;
+        return `<div class="panel"><h3>🏛️ ${escapeHtml(cName)}</h3><div class="table-responsive"><table><thead><tr><th>ক্রমিক</th><th>নাম ও মূল পদবি</th><th>কমিটিতে পদবি</th><th>মন্তব্য</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+      }).join('');
+    }
+
+    const adminBody = document.getElementById('adminCommitteeAssignmentsBody');
+    if (adminBody) {
+      if (!appData.committeeAssignments || appData.committeeAssignments.length === 0) {
+        adminBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">এখনো কোনো কমিটিতে সদস্য যুক্ত করা হয়নি।</td></tr>`;
+      } else {
+        adminBody.innerHTML = appData.committeeAssignments.map(a => `
+          <tr>
+            <td><strong>${escapeHtml(a.committee)}</strong></td>
+            <td>${escapeHtml(a.member)}</td>
+            <td><span class="status-pill status-approved">${escapeHtml(a.role)}</span></td>
+            <td>${escapeHtml(a.note || '-')}</td>
+            <td>
+              <button type="button" class="btn btn-outline btn-sm" onclick="editCommitteeAssignment('${a.id}')">✏️</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteItem('committeeAssignments', '${a.id}')">🗑️</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
   }
+
   function editCommitteeAssignment(id) {
+    if (!isAdminLoggedIn) return;
     const a = appData.committeeAssignments.find(x => x.id === id); if (!a) return;
     const roleOpts = appData.roles.map(r => `<option value="${escapeHtml(r)}" ${r === a.role ? 'selected' : ''}>${escapeHtml(r)}</option>`).join('');
     openEditModal(`দায়িত্ব পরিবর্তন (${a.member})`, `<div class="form-group" style="margin-bottom:10px;"><label>পদবি</label><select id="edCmRole">${roleOpts}</select></div><div class="form-group" style="margin-bottom:14px;"><label>মন্তব্য</label><input type="text" id="edCmNote" value="${escapeHtml(a.note)}"></div><button class="btn btn-primary" onclick="saveEditCommitteeAssignment('${id}')">আপডেট</button>`);
@@ -3624,18 +3833,35 @@
     closeEditModal();
   }
 
+  // Event Schedule (View-Only in #sec-schedule; Managed in Master Settings)
   function addSchedule(e) {
     e.preventDefault();
+    if (!isAdminLoggedIn) return alert('শুধুমাত্র সুপার অ্যাডমিন অনুষ্ঠানসূচি যুক্ত করতে পারেন।');
     appData.schedules.push({ id: 'sch_' + Date.now(), date: document.getElementById('schDate').value, time: document.getElementById('schTime').value.trim(), title: document.getElementById('schTitle').value.trim(), venue: document.getElementById('schVenue').value.trim(), member: document.getElementById('schMember').value || '-', note: document.getElementById('schNote').value.trim() });
     document.getElementById('schTime').value = ''; document.getElementById('schTitle').value = ''; document.getElementById('schVenue').value = ''; document.getElementById('schNote').value = '';
     saveData();
   }
+
   function renderSchedules() {
     const tbody = document.getElementById('scheduleTableBody');
-    if (appData.schedules.length === 0) { tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">কোনো অনুষ্ঠানসূচি নেই।</td></tr>`; return; }
-    tbody.innerHTML = appData.schedules.map(s => `<tr><td>${s.date}</td><td><strong>${escapeHtml(s.time)}</strong></td><td>${escapeHtml(s.title)}</td><td>${escapeHtml(s.venue || '-')}</td><td>${escapeHtml(s.member)}</td><td>${escapeHtml(s.note || '-')}</td><td class="no-print viewer-hide-edit"><button class="btn btn-outline btn-sm" onclick="editSchedule('${s.id}')">✏️</button><button class="btn btn-danger btn-sm" onclick="deleteItem('schedules', '${s.id}')">🗑️</button></td></tr>`).join('');
+    if (appData.schedules.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">কোনো অনুষ্ঠানসূচি নেই।</td></tr>`;
+    } else {
+      tbody.innerHTML = appData.schedules.map(s => `<tr><td>${s.date}</td><td><strong>${escapeHtml(s.time)}</strong></td><td>${escapeHtml(s.title)}</td><td>${escapeHtml(s.venue || '-')}</td><td>${escapeHtml(s.member)}</td><td>${escapeHtml(s.note || '-')}</td></tr>`).join('');
+    }
+
+    const adminSchedBody = document.getElementById('adminScheduleManageBody');
+    if (adminSchedBody) {
+      if (appData.schedules.length === 0) {
+        adminSchedBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">কোনো অনুষ্ঠানসূচি নেই।</td></tr>`;
+      } else {
+        adminSchedBody.innerHTML = appData.schedules.map(s => `<tr><td>${s.date}</td><td><strong>${escapeHtml(s.time)}</strong></td><td>${escapeHtml(s.title)}</td><td>${escapeHtml(s.venue || '-')}</td><td>${escapeHtml(s.member)}</td><td>${escapeHtml(s.note || '-')}</td><td><button class="btn btn-outline btn-sm" onclick="editSchedule('${s.id}')">✏️</button><button class="btn btn-danger btn-sm" onclick="deleteItem('schedules', '${s.id}')">🗑️</button></td></tr>`).join('');
+      }
+    }
   }
+
   function editSchedule(id) {
+    if (!isAdminLoggedIn) return;
     const s = appData.schedules.find(x => x.id === id); if (!s) return;
     openEditModal('অনুষ্ঠানসূচি সম্পাদনা', `<div class="form-group" style="margin-bottom:10px;"><label>তারিখ</label><input type="date" id="edSchDate" value="${s.date}"></div><div class="form-group" style="margin-bottom:10px;"><label>সময়</label><input type="text" id="edSchTime" value="${escapeHtml(s.time)}"></div><div class="form-group" style="margin-bottom:10px;"><label>কর্মসূচি</label><input type="text" id="edSchTitle" value="${escapeHtml(s.title)}"></div><div class="form-group" style="margin-bottom:10px;"><label>স্থান</label><input type="text" id="edSchVenue" value="${escapeHtml(s.venue)}"></div><div class="form-group" style="margin-bottom:14px;"><label>বিবরণ</label><input type="text" id="edSchNote" value="${escapeHtml(s.note)}"></div><button class="btn btn-primary" onclick="saveEditSchedule('${id}')">সংরক্ষণ</button>`);
   }
@@ -3962,25 +4188,6 @@
     }
   }
 
-  function handleViewerAuthClick() {
-    if (activeViewerSession) {
-      recordViewerActivity(activeViewerSession, 'logout', 'ভিউয়ার সেশন থেকে লগআউট করেছেন');
-      activeViewerSession = null;
-      updateAdminBadge();
-      return;
-    }
-    if (isAdminLoggedIn) {
-      alert('আপনি ইতিমধ্যেই সুপার অ্যাডমিন হিসেবে লগইন আছেন।');
-      return;
-    }
-    populateViewerLoginMemberDropdown();
-    const sel = document.getElementById('viewerMemberSelect');
-    const passInp = document.getElementById('viewerPassInput');
-    if (passInp) passInp.value = '';
-    document.getElementById('viewerModal').classList.add('open');
-    setTimeout(() => { if (sel) sel.focus(); }, 100);
-  }
-
   function closeViewerModal() {
     document.getElementById('viewerModal').classList.remove('open');
   }
@@ -4304,63 +4511,79 @@
         const acc = findViewerAccountByMemberId(m.id);
         const credCell = acc
           ? `<div><strong>নাম (আইডি):</strong> <code>${escapeHtml(memLabel)}</code></div>
-             <div style="font-size:0.82rem; color:var(--text-muted);"><strong>পাস:</strong> ${escapeHtml(acc.password)} (${acc.active ? '<span style="color:var(--success);font-weight:700;">সক্রিয়</span>' : '<span style="color:var(--danger);font-weight:700;">বন্ধ</span>'})</div>`
-          : `<span class="status-pill status-pending">পাসওয়ার্ড হয়নি</span>`;
+             <div style="font-size:0.82rem; color:var(--text-muted);"><strong>পাস:</strong> ${escapeHtml(acc.password)} (${acc.active ? '<span style="color:var(--success);font-weight:700;">সক্রিয়</span>' : '<span style="color:var(--danger);font-weight:700;">লক</span>'})</div>`
+          : `<span class="status-pill status-pending">পাসওয়ার্ড সেট নেই</span>`;
         const printCell = acc
           ? `<button type="button" class="btn btn-sm ${acc.allowPrint ? 'btn-success' : 'btn-outline'}" onclick="toggleViewerPrintPermission('${m.id}')">${acc.allowPrint ? '🖨️ প্রিন্ট চালু' : '🚫 প্রিন্ট বন্ধ'}</button>`
           : `<span style="font-size:0.8rem; color:var(--text-muted);">-</span>`;
-        return `<tr>
-          <td>${i + 1}</td>
-          <td><strong>${escapeHtml(m.name)}</strong></td>
-          <td>${m.designation ? `<span class="status-pill status-approved">${escapeHtml(m.designation)}</span>` : '-'}</td>
-          <td>${escapeHtml(m.phone || '-')}</td>
-          <td>${credCell}</td>
-          <td class="no-print">${printCell}</td>
-          <td class="no-print">
-            <button type="button" class="btn btn-gold btn-sm" onclick="openMemberViewerModal('${m.id}')">🔑 পাসওয়ার্ড</button>
-            <button class="btn btn-outline btn-sm" onclick="editMasterMember('${m.id}')">✏️</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteMasterMember('${m.id}')">🗑️</button>
-          </td>
-        </tr>`;
+        return `
+          <tr>
+            <td>${i + 1}</td>
+            <td><strong>${escapeHtml(m.name)}</strong></td>
+            <td>${m.designation ? `<span class="status-pill status-approved">${escapeHtml(m.designation)}</span>` : '-'}</td>
+            <td>${escapeHtml(m.phone || '-')}</td>
+            <td>${credCell}</td>
+            <td>${printCell}</td>
+            <td>
+              <button type="button" class="btn btn-gold btn-sm" onclick="openMemberViewerModal('${m.id}')">🔑 পাসওয়ার্ড</button>
+              <button class="btn btn-outline btn-sm" onclick="editMasterMember('${m.id}')">✏️</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteMasterMember('${m.id}')">🗑️</button>
+            </td>
+          </tr>
+        `;
       }).join('');
     }
 
-    const vcBody = document.getElementById('viewerRosterCredentialsBody');
-    if (!vcBody) return;
-    const accounts = appData.viewerAccounts || [];
-    if (accounts.length === 0) {
-      vcBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">এখনো কোনো সদস্যের ভিউয়ার পাসওয়ার্ড সেট করা হয়নি।</td></tr>`;
-      return;
+    const rosterBody = document.getElementById('viewerRosterCredentialsBody');
+    if (rosterBody) {
+      if (!appData.members || appData.members.length === 0) {
+        rosterBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">সদস্য তালিকায় কোনো সদস্য নেই।</td></tr>`;
+      } else {
+        rosterBody.innerHTML = appData.members.map(m => {
+          const memLabel = formatMemberLabel(m);
+          const acc = findViewerAccountByMemberId(m.id);
+          return `
+            <tr>
+              <td><strong>${escapeHtml(memLabel)}</strong></td>
+              <td><code>${escapeHtml(memLabel)}</code></td>
+              <td>${acc ? escapeHtml(acc.password) : '<span style="color:var(--text-muted);">সেট নেই</span>'}</td>
+              <td>${acc ? (acc.active ? '<span class="status-pill status-approved">সক্রিয়</span>' : '<span class="status-pill status-rejected">নিষ্ক্রিয়</span>') : '<span class="status-pill status-pending">অনির্ধারিত</span>'}</td>
+              <td>${acc ? (acc.allowPrint ? '<span class="status-pill status-approved">প্রিন্ট অনুমোদিত</span>' : '<span class="status-pill status-rejected">প্রিন্ট নিষিদ্ধ</span>') : '-'}</td>
+              <td>${acc ? `লগইন: <strong>${acc.loginCount || 0}</strong> | প্রিন্ট: <strong>${acc.printCount || 0}</strong>` : '-'}</td>
+              <td class="no-print">
+                <button type="button" class="btn btn-gold btn-sm" onclick="openMemberViewerModal('${m.id}')">🔑 সেট/এডিট</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
     }
-    vcBody.innerHTML = accounts.map(acc => {
-      const mem = findMemberById(acc.memberId);
-      const label = mem ? formatMemberLabel(mem) : acc.memberLabel;
-      return `<tr>
-        <td><strong>${escapeHtml(label)}</strong></td>
-        <td><code>${escapeHtml(label)}</code></td>
-        <td>${escapeHtml(acc.password)}</td>
-        <td><span class="status-pill ${acc.active ? 'status-approved' : 'status-rejected'}">${acc.active ? 'সক্রিয়' : 'নিষ্ক্রিয়'}</span></td>
-        <td><span class="status-pill ${acc.allowPrint ? 'status-approved' : 'status-pending'}">${acc.allowPrint ? 'প্রিন্ট অনুমোদিত' : 'শুধু ভিউ'}</span></td>
-        <td>লগইন: <strong>${Number(acc.loginCount) || 0}</strong> | প্রিন্ট: <strong>${Number(acc.printCount) || 0}</strong></td>
-        <td class="no-print">
-          <button type="button" class="btn btn-outline btn-sm" onclick="toggleViewerActiveStatus('${acc.memberId}')">${acc.active ? 'লক' : 'চালু'}</button>
-          <button type="button" class="btn btn-gold btn-sm" onclick="toggleViewerPrintPermission('${acc.memberId}')">${acc.allowPrint ? 'প্রিন্ট বন্ধ' : 'প্রিন্ট দিন'}</button>
-          <button type="button" class="btn btn-primary btn-sm" onclick="openMemberViewerModal('${acc.memberId}')">🔑</button>
-        </td>
-      </tr>`;
-    }).join('');
   }
 
   function renderViewerAuditSection() {
     const accounts = appData.viewerAccounts || [];
     const logs = appData.viewerActivityLogs || [];
 
-    const badgeEl = document.getElementById('viewerAuditBadge');
-    if (badgeEl) badgeEl.textContent = logs.length;
+    const badge = document.getElementById('viewerAuditBadge');
+    if (badge) badge.textContent = logs.length;
+
+    const filterSel = document.getElementById('auditViewerFilter');
+    if (filterSel) {
+      const prev = filterSel.value;
+      const options = Array.from(new Set([
+        ...accounts.map(a => a.memberLabel),
+        ...logs.map(l => l.memberLabel)
+      ])).filter(Boolean);
+      filterSel.innerHTML = `<option value="__ALL__">-- সকল ভিউয়ার --</option>` +
+        options.map(lbl => `<option value="${escapeHtml(lbl)}">${escapeHtml(lbl)}</option>`).join('');
+      if (prev && Array.from(filterSel.options).some(o => o.value === prev)) {
+        filterSel.value = prev;
+      }
+    }
 
     const activeCount = accounts.filter(a => a.active).length;
-    const loginTotal = logs.filter(l => l.action === 'login').length;
-    const printTotal = logs.filter(l => l.action === 'print').length;
+    const totalLogins = logs.filter(l => l.action === 'login').length;
+    const totalPrints = logs.filter(l => l.action === 'print').length;
     const latestLog = logs[0];
 
     const sAct = document.getElementById('statActiveViewerCount');
@@ -4368,58 +4591,45 @@
     const sPrt = document.getElementById('statViewerPrintCount');
     const sLat = document.getElementById('statLatestViewerActivity');
     if (sAct) sAct.textContent = `${activeCount} জন`;
-    if (sLog) sLog.textContent = `${loginTotal} বার`;
-    if (sPrt) sPrt.textContent = `${printTotal} বার`;
+    if (sLog) sLog.textContent = `${totalLogins} বার`;
+    if (sPrt) sPrt.textContent = `${totalPrints} বার`;
     if (sLat) {
       sLat.textContent = latestLog
         ? `${latestLog.memberLabel} (${latestLog.action === 'print' ? 'প্রিন্ট' : latestLog.action === 'login' ? 'লগইন' : 'লগআউট'})`
         : 'নেই';
     }
 
-    const vFilter = document.getElementById('auditViewerFilter');
-    if (vFilter) {
-      const prevV = vFilter.value;
-      const options = new Map();
-      accounts.forEach(a => {
-        const mem = findMemberById(a.memberId);
-        const lbl = mem ? formatMemberLabel(mem) : a.memberLabel;
-        options.set(lbl, lbl);
-      });
-      logs.forEach(l => options.set(l.memberLabel, l.memberLabel));
-      vFilter.innerHTML = `<option value="__ALL__">-- সকল ভিউয়ার --</option>` +
-        Array.from(options.entries()).map(([vid, lbl]) => `<option value="${escapeHtml(vid)}">${escapeHtml(lbl)}</option>`).join('');
-      if (prevV && Array.from(vFilter.options).some(o => o.value === prevV)) {
-        vFilter.value = prevV;
-      }
-    }
-
-    const chosenViewer = vFilter ? vFilter.value : '__ALL__';
-    const chosenAction = (document.getElementById('auditActionFilter') && document.getElementById('auditActionFilter').value) || 'all';
-    const chosenDate = (document.getElementById('auditDateFilter') && document.getElementById('auditDateFilter').value) || '';
+    const fViewer = (document.getElementById('auditViewerFilter')?.value) || '__ALL__';
+    const fAction = (document.getElementById('auditActionFilter')?.value) || 'all';
+    const fDate = (document.getElementById('auditDateFilter')?.value) || '';
 
     const filteredLogs = logs.filter(l => {
-      if (chosenViewer && chosenViewer !== '__ALL__' && l.memberLabel !== chosenViewer && l.viewerId !== chosenViewer) return false;
-      if (chosenAction !== 'all' && l.action !== chosenAction) return false;
-      if (chosenDate && l.date !== chosenDate) return false;
+      if (fViewer !== '__ALL__' && l.memberLabel !== fViewer) return false;
+      if (fAction !== 'all' && l.action !== fAction) return false;
+      if (fDate && l.date !== fDate) return false;
       return true;
     });
 
     const logBody = document.getElementById('viewerAuditLogBody');
     if (logBody) {
       if (filteredLogs.length === 0) {
-        logBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">কোনো ভিউয়ার লগইন বা প্রিন্ট অ্যাক্টিভিটি পাওয়া যায়নি।</td></tr>`;
+        logBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">কোনো ভিউয়ার লগইন বা প্রিন্ট অ্যাক্টিভিটি নেই।</td></tr>`;
       } else {
         logBody.innerHTML = filteredLogs.map(l => {
-          let pill = `<span class="status-pill status-pending">লগআউট</span>`;
-          if (l.action === 'login') pill = `<span class="status-pill status-approved">🔑 লগইন</span>`;
-          if (l.action === 'print') pill = `<span class="status-pill status-approved" style="background:#E6F0FA;color:#154360;">🖨️ প্রিন্ট</span>`;
-          return `<tr>
-            <td><strong>${escapeHtml(l.timestamp || l.date)}</strong></td>
-            <td><strong>${escapeHtml(l.memberLabel)}</strong></td>
-            <td><code>${escapeHtml(l.memberLabel)}</code></td>
-            <td>${pill}</td>
-            <td>${escapeHtml(l.detail || '-')}</td>
-          </tr>`;
+          const actBadge = l.action === 'print'
+            ? `<span class="status-pill status-approved">🖨️ প্রিন্ট</span>`
+            : l.action === 'login'
+            ? `<span class="status-pill status-pending">🔑 লগইন</span>`
+            : `<span class="status-pill status-rejected">🚪 লগআউট</span>`;
+          return `
+            <tr>
+              <td>${escapeHtml(l.timestamp)}</td>
+              <td><strong>${escapeHtml(l.memberLabel)}</strong></td>
+              <td><code>${escapeHtml(l.viewerId || l.memberLabel)}</code></td>
+              <td>${actBadge}</td>
+              <td>${escapeHtml(l.detail || '-')}</td>
+            </tr>
+          `;
         }).join('');
       }
     }
@@ -4427,32 +4637,36 @@
     const sumBody = document.getElementById('viewerControlSummaryBody');
     if (sumBody) {
       if (accounts.length === 0) {
-        sumBody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--text-muted);">সদস্য তালিকা থেকে কোনো ভিউয়ার পাসওয়ার্ড সেট করা হয়নি।</td></tr>`;
+        sumBody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--text-muted);">এখনো কোনো সদস্যকে ভিউয়ার পাসওয়ার্ড দেওয়া হয়নি।</td></tr>`;
       } else {
         sumBody.innerHTML = accounts.map((acc, idx) => {
           const mem = findMemberById(acc.memberId);
-          const label = mem ? formatMemberLabel(mem) : acc.memberLabel;
-          return `<tr>
-            <td>${idx + 1}</td>
-            <td><strong>${escapeHtml(label)}</strong></td>
-            <td><code>${escapeHtml(label)}</code></td>
-            <td>${escapeHtml(acc.password)}</td>
-            <td>
-              <span class="status-pill ${acc.active ? 'status-approved' : 'status-rejected'}">${acc.active ? 'সক্রিয়' : 'নিষ্ক্রিয়'}</span>
-              <span class="status-pill ${acc.allowPrint ? 'status-approved' : 'status-pending'}">${acc.allowPrint ? 'প্রিন্ট অনুমোদিত' : 'শুধু ভিউ'}</span>
-            </td>
-            <td><strong>${Number(acc.loginCount) || 0}</strong></td>
-            <td><strong>${Number(acc.printCount) || 0}</strong></td>
-            <td>${escapeHtml(acc.lastLoginAt || '-')}</td>
-            <td class="no-print">
-              <button type="button" class="btn btn-gold btn-sm" onclick="toggleViewerPrintPermission('${acc.memberId}')">${acc.allowPrint ? 'প্রিন্ট বন্ধ' : 'প্রিন্ট চালু'}</button>
-              <button type="button" class="btn btn-primary btn-sm" onclick="openMemberViewerModal('${acc.memberId}')">🔑</button>
-            </td>
-          </tr>`;
+          const lbl = mem ? formatMemberLabel(mem) : acc.memberLabel;
+          return `
+            <tr>
+              <td>${idx + 1}</td>
+              <td><strong>${escapeHtml(lbl)}</strong></td>
+              <td><code>${escapeHtml(lbl)}</code></td>
+              <td>${escapeHtml(acc.password)}</td>
+              <td>
+                ${acc.active ? '<span class="status-pill status-approved">সক্রিয়</span>' : '<span class="status-pill status-rejected">লক</span>'}
+                ${acc.allowPrint ? '<span class="status-pill status-approved">প্রিন্ট চালু</span>' : '<span class="status-pill status-pending">প্রিন্ট বন্ধ</span>'}
+              </td>
+              <td><strong>${acc.loginCount || 0}</strong></td>
+              <td><strong>${acc.printCount || 0}</strong></td>
+              <td>${escapeHtml(acc.lastLoginAt || '-')}</td>
+              <td class="no-print" style="display:flex; gap:4px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="toggleViewerPrintPermission('${acc.memberId}')">${acc.allowPrint ? 'প্রিন্ট বন্ধ' : 'প্রিন্ট চালু'}</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="toggleViewerActiveStatus('${acc.memberId}')">${acc.active ? 'লক' : 'আনলক'}</button>
+                <button type="button" class="btn btn-gold btn-sm" onclick="openMemberViewerModal('${acc.memberId}')">🔑</button>
+              </td>
+            </tr>
+          `;
         }).join('');
       }
     }
   }
 </script>
+
 </body>
 </html>
