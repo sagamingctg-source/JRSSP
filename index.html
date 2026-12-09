@@ -881,15 +881,19 @@
               <select id="pubCpSeller" required onchange="updatePublicCouponPreview()"></select>
             </div>
             <div class="form-group">
-              <label>কুপন যিনি ক্রয় করছেন (ক্রেতার নাম) *</label>
-              <input type="text" id="pubCpBuyer" placeholder="ক্রেতার পুরো নাম লিখুন" required>
+              <label>কুপন যিনি ক্রয় করছেন (ক্রেতা / বিজ্ঞাপনদাতা / দাতা) *</label>
+              <input type="text" id="pubCpBuyer" placeholder="ক্রেতা বা প্রতিষ্ঠানের নাম লিখুন" required>
             </div>
             <div class="form-group">
-              <label>কত টাকার কুপন (অ্যামাউন্ট) *</label>
-              <select id="pubCpTier" required onchange="updatePublicCouponPreview()"></select>
+              <label>কুপনের ধরন / মূল্য (অ্যামাউন্ট) *</label>
+              <select id="pubCpTier" required onchange="handlePublicCouponTierChange()"></select>
+            </div>
+            <div class="form-group" id="pubCpCustomPriceGroup" style="display:none;">
+              <label>নির্দিষ্ট টাকার অংক বসান (বিজ্ঞাপন / অনুদান / স্পন্সর ৳) *</label>
+              <input type="number" id="pubCpCustomPrice" min="1" step="any" placeholder="যেমন: 15000, 25000" oninput="updatePublicCouponPreview()">
             </div>
             <div class="form-group">
-              <label>কয়টি কুপন *</label>
+              <label>কয়টি কুপন / পাতা *</label>
               <input type="number" id="pubCpQty" min="1" value="1" required oninput="updatePublicCouponPreview()">
             </div>
             <div class="form-group">
@@ -902,7 +906,7 @@
             </div>
           </div>
           <div style="margin-top:12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-            <button type="submit" class="btn btn-success">🎟️ কুপন বিক্রি এন্ট্রি করুন</button>
+            <button type="submit" class="btn btn-success">🎟️ কুপন / বিজ্ঞাপন / অনুদান এন্ট্রি করুন</button>
             <span id="pubCpMemberQuotaInfo" style="font-size:0.85rem; color:var(--text-muted);"></span>
           </div>
         </form>
@@ -1300,7 +1304,7 @@
       </div>
 
       <div class="panel no-print viewer-hide-edit">
-        <h3>কুপন বণ্টন, হাতে-হাতে জমা ও এন্ট্রি</h3>
+        <h3>কুপন বণ্টন, বিজ্ঞাপন/অনুদান বরাদ্দ ও হাতে-হাতে জমা</h3>
         <form onsubmit="addCouponRecord(event)">
           <div class="form-grid">
             <div class="form-group">
@@ -1308,8 +1312,12 @@
               <select id="cpMember" required></select>
             </div>
             <div class="form-group">
-              <label>কুপন মূল্য (সেটিংস থেকে) *</label>
-              <select id="cpTier" required></select>
+              <label>কুপনের ধরন / মূল্য (সেটিংস থেকে) *</label>
+              <select id="cpTier" required onchange="handleAdminCouponTierChange()"></select>
+            </div>
+            <div class="form-group" id="cpCustomPriceGroup" style="display:none;">
+              <label>টাকার পরিমাণ (বিজ্ঞাপন / অনুদান / স্পন্সর ৳) *</label>
+              <input type="number" id="cpCustomPrice" min="0" step="any" placeholder="যেমন: 10000 বা 25000 (খালি রাখলে পরে বসবে)">
             </div>
             <div class="form-group">
               <label>বণ্টন (টি) *</label>
@@ -1324,8 +1332,8 @@
               <input type="number" id="cpDeposited" min="0" value="0" required>
             </div>
             <div class="form-group">
-              <label>নোট / সিরিয়াল</label>
-              <input type="text" id="cpNote" placeholder="সিরিয়াল বা মন্তব্য">
+              <label>নোট / সিরিয়াল / বিজ্ঞাপনের বিবরণ</label>
+              <input type="text" id="cpNote" placeholder="সিরিয়াল, পৃষ্ঠা বা মন্তব্য">
             </div>
           </div>
           <div style="margin-top:12px;">
@@ -1683,37 +1691,90 @@
             </div>
           </div>
 
-          <!-- Super Admin Committee Member Assignment -->
+          <!-- Super Admin Committee Member Assignment (List + External Member + Optional Role + Excel Bulk Import) -->
           <div style="margin-top:14px; background:#FFFDF9; border:1px solid var(--border-color); border-radius:8px; padding:14px;">
-            <strong style="color:var(--primary); display:block; margin-bottom:10px;">👥 কমিটি বা উপ-কমিটিতে সদস্য যুক্ত করুন (শুধু ভিউ পেজে প্রদর্শিত হবে)</strong>
+            <strong style="color:var(--primary); display:block; margin-bottom:6px;">👥 কমিটি বা উপ-কমিটিতে সদস্য যুক্ত করুন (তালিকাভুক্ত অথবা বাইরের নতুন সদস্য — পদবীসহ বা পদবী ছাড়া)</strong>
+            <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:10px;">
+              * মূল সদস্য তালিকা থেকে সিলেক্ট করতে পারেন অথবা তালিকায় নেই এমন <strong>বাইরের নতুন সদস্যের নাম</strong> সরাসরি লিখতে পারেন। নাগরিক কমিটি বা উপ-কমিটিতে যাদের পদবী নেই, তাদের জন্য পদবীতে <strong>"পদবী নেই (সাধারণ সদস্য)"</strong> সিলেক্ট করুন।
+            </p>
             <form onsubmit="addCommitteeMember(event)">
               <div class="form-grid">
                 <div class="form-group">
-                  <label>কমিটি / উপ-কমিটি *</label>
+                  <label>কমিটি / উপ-কমিটি নির্বাচন করুন *</label>
                   <select id="cmCommittee" required></select>
                 </div>
                 <div class="form-group">
-                  <label>সদস্যের নাম (মূল পদবিসহ) *</label>
-                  <select id="cmMember" required onchange="autoFillMemberDefaultRole()"></select>
+                  <label>তালিকাভুক্ত সদস্য নির্বাচন (ঐচ্ছিক)</label>
+                  <select id="cmMember" onchange="handleCommitteeMemberSelectChange()"></select>
                 </div>
                 <div class="form-group">
-                  <label>কমিটিতে পদবি *</label>
-                  <select id="cmRole" required></select>
+                  <label>অথবা বাইরের নতুন সদস্যের নাম লিখুন (তালিকায় না থাকলে)</label>
+                  <input type="text" id="cmExternalMember" placeholder="বাইরের সদস্যের পুরো নাম লিখুন" oninput="handleCommitteeExternalInput()">
                 </div>
                 <div class="form-group">
-                  <label>মন্তব্য / দায়িত্ব</label>
-                  <input type="text" id="cmNote" placeholder="ঐচ্ছিক নোট">
+                  <label>কমিটিতে পদবি (পদবী না থাকলে "পদবী নেই" দিন)</label>
+                  <select id="cmRole"></select>
+                </div>
+                <div class="form-group">
+                  <label>মন্তব্য / পরিচয় / দায়িত্ব</label>
+                  <input type="text" id="cmNote" placeholder="ঐচ্ছিক নোট বা পরিচয়">
                 </div>
               </div>
-              <div style="margin-top:10px;">
+              <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
                 <button type="submit" class="btn btn-primary btn-sm">👥 কমিটিতে যুক্ত করুন</button>
               </div>
             </form>
 
-            <div class="table-responsive" style="margin-top:12px;">
+            <!-- Bulk Excel Import for Large Committees (e.g., নাগরিক কমিটি ১২০+ সদস্য) -->
+            <div class="excel-box" style="margin-top:14px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
+                <strong style="color:var(--primary);">📊 এক্সেল (.xlsx / .xls / .csv) থেকে একসাথে বিপুল সদস্য (যেমন: নাগরিক কমিটির ১২০ জন) ইমপোর্ট করুন</strong>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-gold btn-sm" onclick="downloadCommitteeExcelTemplate()">📥 নাগরিক কমিটি নমুনা এক্সেল ডাউনলোড</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="exportCommitteeAssignmentsToExcel()">📤 নির্বাচিত কমিটির তালিকা এক্সেলে ডাউনলোড</button>
+                </div>
+              </div>
+              <p style="font-size:0.83rem; color:var(--text-muted); margin-bottom:10px;">
+                এক্সেল শিটে শুধু <strong>নাম (Name)</strong> কলামে ১২০+ জনের নাম রাখুন (পদবী না থাকলে পদবীর ঘর খালি রাখুন বা কলাম দেওয়ার প্রয়োজন নেই)। নিচ থেকে কমিটি নির্বাচন করে এক্সেল ফাইল আপলোড করলেই সবাই সরাসরি ওই কমিটিতে যুক্ত হয়ে যাবে।
+              </p>
+              <div class="form-grid" style="align-items:end;">
+                <div class="form-group">
+                  <label>কোন কমিটিতে এক্সেল থেকে যুক্ত হবে? *</label>
+                  <select id="cmExcelTargetCommittee"></select>
+                </div>
+                <div class="form-group">
+                  <label>ডিফল্ট পদবি (এক্সেলে পদবি না থাকলে)</label>
+                  <select id="cmExcelDefaultRole">
+                    <option value="">পদবী নেই (কোনো পদবী বসবে না)</option>
+                    <option value="সদস্য">সদস্য</option>
+                    <option value="উপদেষ্টা">উপদেষ্টা</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="btn btn-success btn-sm" style="cursor:pointer; justify-content:center;">
+                    📂 এক্সেল ফাইল নির্বাচন ও ইমপোর্ট করুন
+                    <input type="file" id="excelCommitteeMemberInput" accept=".xlsx,.xls,.csv" onchange="importCommitteeMembersFromExcel(event)" style="display:none;">
+                  </label>
+                </div>
+                <div class="form-group">
+                  <button type="button" class="btn btn-danger btn-sm" onclick="clearSelectedCommitteeMembers()">🗑️ নির্বাচিত কমিটির সব সদস্য মুছুন</button>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:14px;">
+              <strong style="color:var(--primary);">📋 কমিটিভিত্তিক যুক্তকৃত সদস্যদের তালিকা</strong>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <label style="font-size:0.84rem; font-weight:600;">ফিল্টার:</label>
+                <select id="adminCommitteeFilter" onchange="renderCommittees()" style="width:auto; padding:5px 10px; font-size:0.86rem;"></select>
+              </div>
+            </div>
+
+            <div class="table-responsive" style="margin-top:8px;">
               <table>
                 <thead>
                   <tr>
+                    <th>ক্রমিক</th>
                     <th>কমিটি / উপ-কমিটি</th>
                     <th>সদস্যের নাম</th>
                     <th>কমিটিতে পদবি</th>
@@ -1728,24 +1789,34 @@
         </div>
       </div>
 
-      <!-- 4. Coupon Tiers -->
+      <!-- 4. Coupon Tiers (Fixed Price OR Blank/Variable Price for Ad / Donation / Sponsor) -->
       <div class="panel master-tab-panel" id="subpanel-coupons">
         <div class="master-subpanel-header" onclick="toggleMasterSubpanel('coupons')">
-          <h3>৪. কুপনের মূল্য নির্ধারণ (ড্রপডাউনের জন্য)</h3>
+          <h3>৪. কুপনের মূল্য নির্ধারণ (নির্দিষ্ট মূল্য ও খালি/কাস্টম মূল্যের বিজ্ঞাপন, অনুদান বা স্পন্সর)</h3>
           <span class="btn btn-outline btn-sm" id="toggleBtn-coupons">খোলা আছে ▾</span>
         </div>
         <div class="master-subpanel-body" id="subpanelBody-coupons">
+          <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:10px;">
+            * ১০০০, ২০০০, ৫০০০ টাকার নির্দিষ্ট কুপনের পাশাপাশি <strong>বিজ্ঞাপন (অ্যাড)</strong> বা <strong>অনুদান / স্পন্সর</strong> এর জন্য টাকার ঘর খালি রেখে (মূল্য নির্ধারণ ছাড়া) কুপন ক্যাটাগরি যুক্ত করতে পারবেন। খালি মূল্য নির্বাচন করলে বণ্টন বা বিক্রির সময় যেকোনো টাকার অ্যামাউন্ট বসানো যাবে।
+          </p>
           <div class="form-grid">
             <div class="form-group">
               <label>কুপনের ধরন / নাম *</label>
-              <input type="text" id="newCouponLabel" placeholder="যেমন: সাধারণ / ভিআইপি">
+              <input type="text" id="newCouponLabel" placeholder="যেমন: সাধারণ / বিজ্ঞাপন (অ্যাড) / অনুদান বা স্পন্সর">
             </div>
             <div class="form-group">
+              <label>মূল্যের ধরন *</label>
+              <select id="newCouponPriceType" onchange="toggleNewCouponPriceInput()">
+                <option value="fixed">নির্দিষ্ট মূল্য (Fixed ৳)</option>
+                <option value="custom">মূল্য খালি / অনির্দিষ্ট (বণ্টন বা বিক্রির সময় টাকা বসবে)</option>
+              </select>
+            </div>
+            <div class="form-group" id="newCouponPriceGroup">
               <label>কুপনের মূল্য (৳) *</label>
-              <input type="number" id="newCouponPrice" min="1" placeholder="যেমন: 100, 500, 1000">
+              <input type="number" id="newCouponPrice" min="1" placeholder="যেমন: 1000, 2000, 5000">
             </div>
             <div class="form-group">
-              <button class="btn btn-primary" onclick="addCouponTier()">➕ কুপন মূল্য যুক্ত করুন</button>
+              <button type="button" class="btn btn-primary" onclick="addCouponTier()">➕ কুপন ধরন / মূল্য যুক্ত করুন</button>
             </div>
           </div>
           <div class="tag-list" id="couponTierTags"></div>
@@ -2092,6 +2163,7 @@
   const STORAGE_KEY = 'event_org_manager_v5';
 
   const PRESET_COMMITTEES = [
+    'নাগরিক কমিটি',
     'কার্যকরী পরিষদ',
     'উপদেষ্টা পরিষদ',
     'সম্মেলন প্রস্তুতি পরিষদ',
@@ -2151,9 +2223,11 @@
     },
     members: [],
     couponTiers: [
-      { id: 'ct1', label: 'সাধারণ কুপন', price: 100 },
-      { id: 'ct2', label: 'সম্মাননা কুপন', price: 500 },
-      { id: 'ct3', label: 'বিশেষ কুপন', price: 1000 }
+      { id: 'ct1', label: 'সাধারণ কুপন', price: 100, isCustomPrice: false },
+      { id: 'ct2', label: 'সম্মাননা কুপন', price: 500, isCustomPrice: false },
+      { id: 'ct3', label: 'বিশেষ কুপন', price: 1000, isCustomPrice: false },
+      { id: 'ct4', label: 'বিজ্ঞাপন (অ্যাড)', price: 0, isCustomPrice: true },
+      { id: 'ct5', label: 'অনুদান / স্পন্সর', price: 0, isCustomPrice: true }
     ],
     incomeCategories: ['সদস্য চাঁদা', 'অনুদান', 'বিজ্ঞাপন', 'অন্যান্য আয়'],
     expenseCategories: ['যাতায়াত ও ভাড়া', 'মঞ্চ ও সাজসজ্জা', 'আপ্যায়ন', 'প্রচার ও মুদ্রণ', 'অন্যান্য ব্যয়'],
@@ -2408,7 +2482,8 @@
     normalized.couponTiers = (normalized.couponTiers || []).map(t => ({
       id: t.id || ('ct_' + Math.random().toString(36).slice(2, 7)),
       label: t.label || 'কুপন',
-      price: Number(t.price) || 0
+      price: Number(t.price) || 0,
+      isCustomPrice: t.isCustomPrice === true || String(t.isCustomPrice).toLowerCase() === 'true' || (Number(t.price) || 0) <= 0
     }));
     normalized.transactions = (normalized.transactions || []).map(t => ({
       ...t,
@@ -2671,7 +2746,8 @@
   function refreshAllUI() {
     renderCoverAndHeader();
     populateAllDropdowns();
-    updatePublicCouponPreview();
+    handlePublicCouponTierChange();
+    handleAdminCouponTierChange();
     renderSettingsPanel();
     renderPublicCouponSales();
     renderRecentSubmissions();
@@ -2804,9 +2880,11 @@
     const pubTier = document.getElementById('pubCpTier');
     if (pubTier) {
       const prevPubT = pubTier.value;
-      pubTier.innerHTML = appData.couponTiers.map(t =>
-        `<option value="${t.id}" data-price="${t.price}" data-label="${escapeHtml(t.label)}">${t.price} ৳ — ${escapeHtml(t.label)}</option>`
-      ).join('');
+      pubTier.innerHTML = appData.couponTiers.map(t => {
+        const isCust = !!t.isCustomPrice || (Number(t.price) || 0) <= 0;
+        const optText = isCust ? `${escapeHtml(t.label)} — (টাকার অংক লিখুন)` : `${t.price} ৳ — ${escapeHtml(t.label)}`;
+        return `<option value="${t.id}" data-price="${Number(t.price) || 0}" data-custom="${isCust ? '1' : '0'}" data-label="${escapeHtml(t.label)}">${optText}</option>`;
+      }).join('');
       if (prevPubT && Array.from(pubTier.options).some(o => o.value === prevPubT)) {
         pubTier.value = prevPubT;
       }
@@ -2815,10 +2893,12 @@
     const cpTier = document.getElementById('cpTier');
     if (cpTier) {
       const prevT = cpTier.value;
-      cpTier.innerHTML = appData.couponTiers.map(t =>
-        `<option value="${t.id}">${escapeHtml(t.label)} — ${t.price} ৳</option>`
-      ).join('');
-      if (prevT) cpTier.value = prevT;
+      cpTier.innerHTML = appData.couponTiers.map(t => {
+        const isCust = !!t.isCustomPrice || (Number(t.price) || 0) <= 0;
+        const optText = isCust ? `${escapeHtml(t.label)} — (অনির্দিষ্ট / কাস্টম টাকা)` : `${escapeHtml(t.label)} — ${t.price} ৳`;
+        return `<option value="${t.id}" data-custom="${isCust ? '1' : '0'}">${optText}</option>`;
+      }).join('');
+      if (prevT && Array.from(cpTier.options).some(o => o.value === prevT)) cpTier.value = prevT;
     }
 
     const cpSelectMember = document.getElementById('cpSelectMember');
@@ -2876,14 +2956,30 @@
     if (cmCommittee) {
       const prevC = cmCommittee.value;
       cmCommittee.innerHTML = appData.committeeNames.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-      if (prevC) cmCommittee.value = prevC;
+      if (prevC && Array.from(cmCommittee.options).some(o => o.value === prevC)) cmCommittee.value = prevC;
+    }
+
+    const cmExcelTarget = document.getElementById('cmExcelTargetCommittee');
+    if (cmExcelTarget) {
+      const prevEx = cmExcelTarget.value;
+      cmExcelTarget.innerHTML = appData.committeeNames.map(c => `<option value="${escapeHtml(c)}" ${c === 'নাগরিক কমিটি' && !prevEx ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('');
+      if (prevEx && Array.from(cmExcelTarget.options).some(o => o.value === prevEx)) cmExcelTarget.value = prevEx;
+    }
+
+    const adminCmFilter = document.getElementById('adminCommitteeFilter');
+    if (adminCmFilter) {
+      const prevAF = adminCmFilter.value;
+      adminCmFilter.innerHTML = `<option value="__ALL__">-- সকল কমিটি / উপ-কমিটি --</option>` +
+        appData.committeeNames.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      if (prevAF && Array.from(adminCmFilter.options).some(o => o.value === prevAF)) adminCmFilter.value = prevAF;
     }
 
     const cmRole = document.getElementById('cmRole');
     if (cmRole) {
       const prevR = cmRole.value;
-      cmRole.innerHTML = appData.roles.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
-      if (prevR) cmRole.value = prevR;
+      cmRole.innerHTML = `<option value="">-- পদবী নেই (সাধারণ সদস্য / পদবী ছাড়া) --</option>` +
+        appData.roles.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
+      if (prevR !== undefined && Array.from(cmRole.options).some(o => o.value === prevR)) cmRole.value = prevR;
     }
 
     const vcSel = document.getElementById('vcMemberSelect');
@@ -2918,16 +3014,48 @@
     }
   }
 
+  function handlePublicCouponTierChange() {
+    const tierEl = document.getElementById('pubCpTier');
+    const customGroup = document.getElementById('pubCpCustomPriceGroup');
+    const customInput = document.getElementById('pubCpCustomPrice');
+    if (tierEl && customGroup) {
+      const opt = tierEl.options[tierEl.selectedIndex];
+      const isCustom = opt && opt.getAttribute('data-custom') === '1';
+      customGroup.style.display = isCustom ? 'flex' : 'none';
+      if (customInput) {
+        customInput.required = !!isCustom;
+        if (!isCustom) customInput.value = '';
+      }
+    }
+    updatePublicCouponPreview();
+  }
+
+  function handleAdminCouponTierChange() {
+    const tierEl = document.getElementById('cpTier');
+    const customGroup = document.getElementById('cpCustomPriceGroup');
+    const customInput = document.getElementById('cpCustomPrice');
+    if (tierEl && customGroup) {
+      const opt = tierEl.options[tierEl.selectedIndex];
+      const isCustom = opt && opt.getAttribute('data-custom') === '1';
+      customGroup.style.display = isCustom ? 'flex' : 'none';
+      if (customInput && !isCustom) customInput.value = '';
+    }
+  }
+
   function updatePublicCouponPreview() {
     const tierEl = document.getElementById('pubCpTier');
     const qtyEl = document.getElementById('pubCpQty');
     const noteEl = document.getElementById('pubCpNote');
     const sellerEl = document.getElementById('pubCpSeller');
     const quotaEl = document.getElementById('pubCpMemberQuotaInfo');
+    const customPriceEl = document.getElementById('pubCpCustomPrice');
 
     if (tierEl && qtyEl && noteEl) {
       const opt = tierEl.options[tierEl.selectedIndex];
-      const price = opt ? (Number(opt.getAttribute('data-price')) || 0) : 0;
+      const isCustom = opt && opt.getAttribute('data-custom') === '1';
+      const price = isCustom
+        ? (parseFloat(customPriceEl ? customPriceEl.value : 0) || 0)
+        : (opt ? (Number(opt.getAttribute('data-price')) || 0) : 0);
       const qty = parseInt(qtyEl.value) || 0;
       noteEl.value = `মোট: ${formatMoney(price * qty)}`;
     }
@@ -2973,9 +3101,15 @@
     if (qty <= 0) return alert('কুপনের সংখ্যা ১ বা তার বেশি দিন।');
 
     const tierObj = appData.couponTiers.find(t => t.id === tierId);
-    if (!tierObj) return alert('কুপনের মূল্য নির্বাচন করুন।');
+    if (!tierObj) return alert('কুপনের ধরন / মূল্য নির্বাচন করুন।');
 
-    const unitPrice = Number(tierObj.price) || 0;
+    const isCustom = !!tierObj.isCustomPrice || (Number(tierObj.price) || 0) <= 0;
+    const customPriceVal = parseFloat(document.getElementById('pubCpCustomPrice')?.value || '0') || 0;
+    if (isCustom && customPriceVal <= 0) {
+      return alert(`"${tierObj.label}" এর জন্য টাকার অংক বসান।`);
+    }
+
+    const unitPrice = isCustom ? customPriceVal : (Number(tierObj.price) || 0);
     const tierLabel = tierObj.label;
 
     let targetAlloc = appData.coupons.find(c => c.member === seller && Number(c.unitPrice) === unitPrice && c.tierLabel === tierLabel);
@@ -3015,6 +3149,7 @@
 
     document.getElementById('pubCpBuyer').value = '';
     document.getElementById('pubCpQty').value = '1';
+    if (document.getElementById('pubCpCustomPrice')) document.getElementById('pubCpCustomPrice').value = '';
     saveData();
     alert(`"${buyer}" এর নামে ${unitPrice} ৳ মূল্যের ${qty}টি কুপন বিক্রি এন্ট্রি হয়েছে এবং "${seller}" এর বিক্রিতে যোগ হয়েছে!`);
   }
@@ -3314,13 +3449,17 @@
     e.preventDefault();
     const member = document.getElementById('cpMember').value;
     if (!member) return alert('সদস্য নির্বাচন করুন।');
-    const tier = appData.couponTiers.find(x => x.id === document.getElementById('cpTier').value) || { label: 'কুপন', price: 0 };
+    const tier = appData.couponTiers.find(x => x.id === document.getElementById('cpTier').value) || { label: 'কুপন', price: 0, isCustomPrice: false };
+    const isCustom = !!tier.isCustomPrice || (Number(tier.price) || 0) <= 0;
+    const customPrice = parseFloat(document.getElementById('cpCustomPrice')?.value || '0') || 0;
+    const finalUnitPrice = isCustom ? customPrice : (Number(tier.price) || 0);
     appData.coupons.push({
       id: 'cp_' + Date.now(),
       member,
       tierId: tier.id || '',
       tierLabel: tier.label,
-      unitPrice: Number(tier.price),
+      unitPrice: finalUnitPrice,
+      isCustomPrice: isCustom,
       issued: parseInt(document.getElementById('cpIssued').value) || 0,
       sold: parseInt(document.getElementById('cpSold').value) || 0,
       deposited: parseFloat(document.getElementById('cpDeposited').value) || 0,
@@ -3332,6 +3471,7 @@
     document.getElementById('cpSold').value = '0';
     document.getElementById('cpDeposited').value = '0';
     document.getElementById('cpNote').value = '';
+    if (document.getElementById('cpCustomPrice')) document.getElementById('cpCustomPrice').value = '';
     saveData();
   }
 
@@ -3620,7 +3760,8 @@
     }
     const c = appData.coupons.find(x => x.id === id);
     if (!c) return;
-    openEditModal(`কুপন আপডেট (${c.member} — ${c.unitPrice} ৳)`, `
+    openEditModal(`কুপন আপডেট (${c.member} — ${c.tierLabel})`, `
+      <div class="form-group" style="margin-bottom:10px;"><label>একক মূল্য / টাকার অংক (৳)</label><input type="number" min="0" step="any" id="edCpUnitPrice" value="${Number(c.unitPrice) || 0}"></div>
       <div class="form-group" style="margin-bottom:10px;"><label>বণ্টন (টি)</label><input type="number" id="edCpIssued" value="${c.issued}"></div>
       <div class="form-group" style="margin-bottom:10px;"><label>বিক্রি (টি)</label><input type="number" id="edCpSold" value="${c.sold}"></div>
       <div class="form-group" style="margin-bottom:10px;"><label>জমাকৃত টাকা (৳)</label><input type="number" id="edCpDep" value="${c.deposited}"></div>
@@ -3632,6 +3773,8 @@
   function saveEditCoupon(id) {
     const c = appData.coupons.find(x => x.id === id);
     if (c) {
+      const upEl = document.getElementById('edCpUnitPrice');
+      if (upEl) c.unitPrice = parseFloat(upEl.value) || 0;
       c.issued = parseInt(document.getElementById('edCpIssued').value) || 0;
       c.sold = parseInt(document.getElementById('edCpSold').value) || 0;
       c.deposited = parseFloat(document.getElementById('edCpDep').value) || 0;
@@ -3828,13 +3971,158 @@
   }
 
   // Committees & Sub-Committees (View-Only in #sec-committees; Managed in Master Settings)
+  function handleCommitteeMemberSelectChange() {
+    const sel = document.getElementById('cmMember');
+    const extInput = document.getElementById('cmExternalMember');
+    if (sel && sel.value && extInput) {
+      extInput.value = '';
+    }
+    autoFillMemberDefaultRole();
+  }
+
+  function handleCommitteeExternalInput() {
+    const sel = document.getElementById('cmMember');
+    const extInput = document.getElementById('cmExternalMember');
+    if (extInput && extInput.value.trim() && sel) {
+      sel.value = '';
+    }
+  }
+
   function addCommitteeMember(e) {
     e.preventDefault();
     if (!isAdminLoggedIn) return alert('শুধুমাত্র সুপার অ্যাডমিন কমিটি বা উপ-কমিটিতে সদস্য যুক্ত করতে পারেন।');
-    const member = document.getElementById('cmMember').value;
-    if (!member) return alert('সদস্য নির্বাচন করুন।');
-    appData.committeeAssignments.push({ id: 'cm_' + Date.now(), committee: document.getElementById('cmCommittee').value, member, role: document.getElementById('cmRole').value, note: document.getElementById('cmNote').value.trim() });
+    const committee = document.getElementById('cmCommittee').value;
+    const listedMember = (document.getElementById('cmMember')?.value || '').trim();
+    const externalMember = (document.getElementById('cmExternalMember')?.value || '').trim();
+    const chosenMember = externalMember || listedMember;
+    if (!committee) return alert('কমিটি বা উপ-কমিটি নির্বাচন করুন।');
+    if (!chosenMember) return alert('তালিকা থেকে সদস্য নির্বাচন করুন অথবা বাইরের নতুন সদস্যের নাম লিখুন।');
+
+    const role = (document.getElementById('cmRole')?.value || '').trim();
+    const note = (document.getElementById('cmNote')?.value || '').trim();
+    appData.committeeAssignments.push({
+      id: 'cm_' + Date.now(),
+      committee,
+      member: chosenMember,
+      isExternal: !!externalMember,
+      role,
+      note
+    });
+    if (document.getElementById('cmExternalMember')) document.getElementById('cmExternalMember').value = '';
+    if (document.getElementById('cmMember')) document.getElementById('cmMember').value = '';
     document.getElementById('cmNote').value = '';
+    saveData();
+  }
+
+  function downloadCommitteeExcelTemplate() {
+    if (typeof XLSX === 'undefined') return alert('এক্সেল লাইব্রেরি লোড হতে সমস্যা হয়েছে।');
+    const ws = XLSX.utils.json_to_sheet([
+      { 'নাম': 'ড. অনুপম সেন', 'পদবি': '', 'মন্তব্য': '' },
+      { 'নাম': 'অধ্যাপক আবুল মোমেন', 'পদবি': '', 'মন্তব্য': '' },
+      { 'নাম': 'সুব্রত চক্রবর্তী', 'পদবি': '', 'মন্তব্য': '' }
+    ]);
+    ws['!cols'] = [{ wch: 32 }, { wch: 20 }, { wch: 25 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'নাগরিক_কমিটি');
+    XLSX.writeFile(wb, 'Nagorik_Committee_Template.xlsx');
+  }
+
+  function exportCommitteeAssignmentsToExcel() {
+    if (typeof XLSX === 'undefined') return alert('এক্সেল লাইব্রেরি পাওয়া যায়নি।');
+    const targetCm = document.getElementById('cmExcelTargetCommittee')?.value || '';
+    const list = targetCm
+      ? (appData.committeeAssignments || []).filter(a => a.committee === targetCm)
+      : (appData.committeeAssignments || []);
+    if (list.length === 0) return alert('এই কমিটিতে ডাউনলোড করার মতো কোনো সদস্য নেই।');
+    const ws = XLSX.utils.json_to_sheet(list.map((a, idx) => ({
+      'ক্রমিক': idx + 1,
+      'কমিটি': a.committee,
+      'নাম': String(a.member || '').replace(/\s*\([^()]*\)\s*$/, '').trim(),
+      'পদবি': a.role || '',
+      'মন্তব্য': a.note || ''
+    })));
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'কমিটি_সদস্য');
+    XLSX.writeFile(wb, `Committee_Members_${new Date().toISOString().split('T')[0]}.xlsx`);
+  }
+
+  function importCommitteeMembersFromExcel(e) {
+    if (!isAdminLoggedIn) return alert('শুধুমাত্র সুপার অ্যাডমিন এক্সেল ইমপোর্ট করতে পারেন।');
+    const file = e.target.files[0];
+    if (!file) return;
+    if (typeof XLSX === 'undefined') return alert('এক্সেল লাইব্রেরি লোড হয়নি।');
+    const targetCommittee = document.getElementById('cmExcelTargetCommittee')?.value || '';
+    const defaultRole = document.getElementById('cmExcelDefaultRole')?.value || '';
+    if (!targetCommittee) {
+      e.target.value = '';
+      return alert('প্রথমে ড্রপডাউন থেকে কমিটি নির্বাচন করুন।');
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      try {
+        const workbook = XLSX.read(new Uint8Array(evt.target.result), { type: 'array' });
+        const rows = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { defval: '' });
+        let addedCount = 0;
+        rows.forEach((row, idx) => {
+          const keys = Object.keys(row);
+          let name = row['নাম'] || row['সদস্যের নাম'] || row['Name'] || row['name'] || row['Member'] || '';
+          let role = row['পদবি'] || row['পদবী'] || row['Role'] || row['role'] || row['Designation'] || '';
+          let note = row['মন্তব্য'] || row['পরিচয়'] || row['Note'] || row['note'] || '';
+
+          if (!name && keys.length > 0) {
+            // Skip serial number column if first column is purely numeric like 1, 2, 3
+            const firstVal = String(row[keys[0]] || '').trim();
+            if (/^[0-9০-৯]+$/.test(firstVal) && keys.length > 1) {
+              name = row[keys[1]];
+              role = keys[2] ? row[keys[2]] : '';
+              note = keys[3] ? row[keys[3]] : '';
+            } else {
+              name = firstVal;
+              role = keys[1] ? row[keys[1]] : '';
+              note = keys[2] ? row[keys[2]] : '';
+            }
+          }
+
+          name = String(name || '').trim();
+          role = String(role || '').trim() || defaultRole;
+          note = String(note || '').trim();
+
+          if (name && name !== 'নাম' && name !== 'Name' && name !== 'সদস্যের নাম') {
+            appData.committeeAssignments.push({
+              id: 'cm_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 5),
+              committee: targetCommittee,
+              member: name,
+              isExternal: true,
+              role,
+              note
+            });
+            addedCount++;
+          }
+        });
+        e.target.value = '';
+        if (addedCount > 0) {
+          saveData();
+          alert(`সফলভাবে ${addedCount} জন সদস্য "${targetCommittee}"-তে যুক্ত হয়েছে!`);
+        } else {
+          alert('এক্সেল ফাইলে কোনো বৈধ নাম পাওয়া যায়নি।');
+        }
+      } catch (err) {
+        console.error(err);
+        alert('এক্সেল ফাইল পড়তে সমস্যা হয়েছে।');
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function clearSelectedCommitteeMembers() {
+    if (!isAdminLoggedIn) return;
+    const targetCommittee = document.getElementById('cmExcelTargetCommittee')?.value || '';
+    if (!targetCommittee) return alert('কমিটি নির্বাচন করুন।');
+    const count = (appData.committeeAssignments || []).filter(a => a.committee === targetCommittee).length;
+    if (count === 0) return alert(`"${targetCommittee}"-তে কোনো সদস্য নেই।`);
+    if (!confirm(`"${targetCommittee}"-এর সকল (${count} জন) সদস্য মুছে ফেলতে চান?`)) return;
+    appData.committeeAssignments = appData.committeeAssignments.filter(a => a.committee !== targetCommittee);
     saveData();
   }
 
@@ -3870,28 +4158,41 @@
 
       const selectedCommittee = activeViewerCommitteeTab;
       const members = (appData.committeeAssignments || []).filter(a => a.committee === selectedCommittee);
+      const hasAnyRole = members.some(m => String(m.role || '').trim() !== '');
       const rows = members.length
         ? members.map((m, idx) => {
             const pureName = String(m.member || '').replace(/\s*\([^()]*\)\s*$/, '').trim();
-            return `<tr><td>${idx + 1}</td><td><strong>${escapeHtml(pureName)}</strong></td><td><span class="status-pill status-approved">${escapeHtml(m.role)}</span></td><td>${escapeHtml(m.note || '-')}</td></tr>`;
+            const roleCell = String(m.role || '').trim()
+              ? `<span class="status-pill status-approved">${escapeHtml(m.role)}</span>`
+              : `<span style="color:var(--text-muted);">-</span>`;
+            return hasAnyRole
+              ? `<tr><td>${idx + 1}</td><td><strong>${escapeHtml(pureName)}</strong></td><td>${roleCell}</td><td>${escapeHtml(m.note || '-')}</td></tr>`
+              : `<tr><td>${idx + 1}</td><td><strong>${escapeHtml(pureName)}</strong></td><td>${escapeHtml(m.note || '-')}</td></tr>`;
           }).join('')
-        : `<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">এই কমিটি বা উপ-কমিটিতে এখনো কোনো সদস্য যুক্ত করা হয়নি।</td></tr>`;
+        : `<tr><td colspan="${hasAnyRole ? 4 : 3}" style="text-align:center; color:var(--text-muted);">এই কমিটি বা উপ-কমিটিতে এখনো কোনো সদস্য যুক্ত করা হয়নি।</td></tr>`;
 
-      const activePanelHtml = `<div class="panel" id="viewerActiveCommitteePanel"><h3>🏛️ ${escapeHtml(selectedCommittee)}</h3><div class="table-responsive"><table><thead><tr><th>ক্রমিক</th><th>নাম</th><th>পদবি</th><th>মন্তব্য</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+      const theadHtml = hasAnyRole
+        ? `<tr><th>ক্রমিক</th><th>নাম</th><th>পদবি</th><th>মন্তব্য</th></tr>`
+        : `<tr><th>ক্রমিক</th><th>নাম</th><th>মন্তব্য / পরিচয়</th></tr>`;
+
+      const activePanelHtml = `<div class="panel" id="viewerActiveCommitteePanel"><h3>🏛️ ${escapeHtml(selectedCommittee)} <span style="font-size:0.86rem; font-weight:500; color:var(--text-muted);">(${members.length} জন)</span></h3><div class="table-responsive"><table><thead>${theadHtml}</thead><tbody>${rows}</tbody></table></div></div>`;
 
       container.innerHTML = tabsBarHtml + activePanelHtml;
     }
 
     const adminBody = document.getElementById('adminCommitteeAssignmentsBody');
     if (adminBody) {
-      if (!appData.committeeAssignments || appData.committeeAssignments.length === 0) {
-        adminBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">এখনো কোনো কমিটিতে সদস্য যুক্ত করা হয়নি।</td></tr>`;
+      const filterCm = document.getElementById('adminCommitteeFilter')?.value || '__ALL__';
+      const filteredList = (appData.committeeAssignments || []).filter(a => filterCm === '__ALL__' || a.committee === filterCm);
+      if (filteredList.length === 0) {
+        adminBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">কোনো সদস্য যুক্ত করা হয়নি।</td></tr>`;
       } else {
-        adminBody.innerHTML = appData.committeeAssignments.map(a => `
+        adminBody.innerHTML = filteredList.map((a, idx) => `
           <tr>
+            <td>${idx + 1}</td>
             <td><strong>${escapeHtml(a.committee)}</strong></td>
-            <td>${escapeHtml(a.member)}</td>
-            <td><span class="status-pill status-approved">${escapeHtml(a.role)}</span></td>
+            <td>${escapeHtml(a.member)} ${a.isExternal ? '<span class="status-pill status-pending" style="font-size:0.7rem;">বাইরের</span>' : ''}</td>
+            <td>${String(a.role || '').trim() ? `<span class="status-pill status-approved">${escapeHtml(a.role)}</span>` : '<span style="color:var(--text-muted);">পদবী নেই</span>'}</td>
             <td>${escapeHtml(a.note || '-')}</td>
             <td>
               <button type="button" class="btn btn-outline btn-sm" onclick="editCommitteeAssignment('${a.id}')">✏️</button>
@@ -3906,12 +4207,24 @@
   function editCommitteeAssignment(id) {
     if (!isAdminLoggedIn) return;
     const a = appData.committeeAssignments.find(x => x.id === id); if (!a) return;
-    const roleOpts = appData.roles.map(r => `<option value="${escapeHtml(r)}" ${r === a.role ? 'selected' : ''}>${escapeHtml(r)}</option>`).join('');
-    openEditModal(`দায়িত্ব পরিবর্তন (${a.member})`, `<div class="form-group" style="margin-bottom:10px;"><label>পদবি</label><select id="edCmRole">${roleOpts}</select></div><div class="form-group" style="margin-bottom:14px;"><label>মন্তব্য</label><input type="text" id="edCmNote" value="${escapeHtml(a.note)}"></div><button class="btn btn-primary" onclick="saveEditCommitteeAssignment('${id}')">আপডেট</button>`);
+    const roleOpts = `<option value="" ${!a.role ? 'selected' : ''}>-- পদবী নেই (সাধারণ সদস্য) --</option>` +
+      appData.roles.map(r => `<option value="${escapeHtml(r)}" ${r === a.role ? 'selected' : ''}>${escapeHtml(r)}</option>`).join('');
+    openEditModal(`সদস্য তথ্য পরিবর্তন (${a.member})`, `
+      <div class="form-group" style="margin-bottom:10px;"><label>সদস্যের নাম</label><input type="text" id="edCmMember" value="${escapeHtml(a.member)}"></div>
+      <div class="form-group" style="margin-bottom:10px;"><label>পদবি (পদবী না থাকলে খালি রাখুন)</label><select id="edCmRole">${roleOpts}</select></div>
+      <div class="form-group" style="margin-bottom:14px;"><label>মন্তব্য / পরিচয়</label><input type="text" id="edCmNote" value="${escapeHtml(a.note)}"></div>
+      <button class="btn btn-primary" onclick="saveEditCommitteeAssignment('${id}')">আপডেট</button>
+    `);
   }
   function saveEditCommitteeAssignment(id) {
     const a = appData.committeeAssignments.find(x => x.id === id);
-    if (a) { a.role = document.getElementById('edCmRole').value; a.note = document.getElementById('edCmNote').value.trim(); saveData(); }
+    if (a) {
+      const mVal = document.getElementById('edCmMember')?.value.trim();
+      if (mVal) a.member = mVal;
+      a.role = document.getElementById('edCmRole').value;
+      a.note = document.getElementById('edCmNote').value.trim();
+      saveData();
+    }
     closeEditModal();
   }
 
@@ -3967,7 +4280,11 @@
     const mBody = document.getElementById('masterMembersBody');
     mBody.innerHTML = appData.members.length ? appData.members.map((m, i) => `<tr><td>${i + 1}</td><td><strong>${escapeHtml(m.name)}</strong></td><td>${m.designation ? `<span class="status-pill status-approved">${escapeHtml(m.designation)}</span>` : '-'}</td><td>${escapeHtml(m.phone || '-')}</td><td><button class="btn btn-outline btn-sm" onclick="editMasterMember('${m.id}')">✏️</button><button class="btn btn-danger btn-sm" onclick="deleteMasterMember('${m.id}')">🗑️</button></td></tr>`).join('') : `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">কোনো সদস্য নেই।</td></tr>`;
 
-    document.getElementById('couponTierTags').innerHTML = appData.couponTiers.map(t => `<div class="tag-item"><span>🎟️ ${escapeHtml(t.label)}: <strong>${t.price} ৳</strong></span><button onclick="deleteCouponTier('${t.id}')">×</button></div>`).join('');
+    document.getElementById('couponTierTags').innerHTML = appData.couponTiers.map(t => {
+      const isCust = !!t.isCustomPrice || (Number(t.price) || 0) <= 0;
+      const priceBadge = isCust ? `<strong>খালি / কাস্টম টাকা (বণ্টন বা বিক্রির সময় বসবে)</strong>` : `<strong>${t.price} ৳</strong>`;
+      return `<div class="tag-item"><span>🎟️ ${escapeHtml(t.label)}: ${priceBadge}</span><button onclick="deleteCouponTier('${t.id}')">×</button></div>`;
+    }).join('');
     document.getElementById('incomeCatTags').innerHTML = appData.incomeCategories.map((c, idx) => `<div class="tag-item"><span>${escapeHtml(c)}</span><button onclick="deleteStringItem('incomeCategories', ${idx})">×</button></div>`).join('');
     document.getElementById('expenseCatTags').innerHTML = appData.expenseCategories.map((c, idx) => `<div class="tag-item"><span>${escapeHtml(c)}</span><button onclick="deleteStringItem('expenseCategories', ${idx})">×</button></div>`).join('');
     document.getElementById('committeeNameTags').innerHTML = appData.committeeNames.map((c, idx) => `<div class="tag-item"><span>${escapeHtml(c)}</span><button onclick="deleteStringItem('committeeNames', ${idx})">×</button></div>`).join('');
@@ -4166,11 +4483,33 @@
     let added = 0; PRESET_ROLES.forEach(r => { if (!appData.roles.includes(r)) { appData.roles.push(r); added++; } });
     saveData(); alert(added > 0 ? `${added}টি নতুন আদর্শ পদবি যুক্ত হয়েছে!` : 'সব আদর্শ পদবি ইতিমধ্যেই তালিকায় রয়েছে।');
   }
+  function toggleNewCouponPriceInput() {
+    const typeEl = document.getElementById('newCouponPriceType');
+    const priceGroup = document.getElementById('newCouponPriceGroup');
+    const priceInp = document.getElementById('newCouponPrice');
+    if (!typeEl || !priceGroup) return;
+    const isCustom = typeEl.value === 'custom';
+    priceGroup.style.display = isCustom ? 'none' : 'flex';
+    if (priceInp && isCustom) priceInp.value = '';
+  }
+
   function addCouponTier() {
-    const label = document.getElementById('newCouponLabel').value.trim(), price = parseFloat(document.getElementById('newCouponPrice').value);
-    if (!label || !price || price <= 0) return alert('কুপনের নাম ও মূল্য লিখুন।');
-    appData.couponTiers.push({ id: 'ct_' + Date.now(), label, price });
-    document.getElementById('newCouponLabel').value = ''; document.getElementById('newCouponPrice').value = '';
+    const label = document.getElementById('newCouponLabel').value.trim();
+    const priceType = document.getElementById('newCouponPriceType')?.value || 'fixed';
+    const priceVal = parseFloat(document.getElementById('newCouponPrice').value);
+    if (!label) return alert('কুপনের ধরন / নাম লিখুন (যেমন: সাধারণ / বিজ্ঞাপন / অনুদান)।');
+    if (priceType === 'fixed' && (!priceVal || priceVal <= 0)) {
+      return alert('নির্দিষ্ট মূল্যের কুপনের জন্য টাকার পরিমাণ লিখুন, অথবা মূল্যের ধরন "মূল্য খালি / অনির্দিষ্ট" নির্বাচন করুন।');
+    }
+    const isCustom = priceType === 'custom';
+    appData.couponTiers.push({
+      id: 'ct_' + Date.now(),
+      label,
+      price: isCustom ? 0 : priceVal,
+      isCustomPrice: isCustom
+    });
+    document.getElementById('newCouponLabel').value = '';
+    document.getElementById('newCouponPrice').value = '';
     saveData();
   }
   function deleteCouponTier(id) { appData.couponTiers = appData.couponTiers.filter(x => x.id !== id); saveData(); }
