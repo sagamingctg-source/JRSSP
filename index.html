@@ -907,8 +907,8 @@
           </div>
           <div style="margin-top:12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
             <button type="submit" class="btn btn-success">🎟️ কুপন / বিজ্ঞাপন / অনুদান এন্ট্রি করুন</button>
-            <span id="pubCpMemberQuotaInfo" style="font-size:0.85rem; color:var(--text-muted);"></span>
           </div>
+          <div id="pubCpMemberQuotaInfo" style="margin-top:12px;"></div>
         </form>
       </div>
 
@@ -3063,13 +3063,78 @@
     if (sellerEl && quotaEl) {
       const sName = sellerEl.value;
       if (!sName) {
-        quotaEl.textContent = '';
+        quotaEl.innerHTML = '';
         return;
       }
       const mCoupons = appData.coupons.filter(c => c.member === sName);
-      const totIss = mCoupons.reduce((s, x) => s + (Number(x.issued) || 0), 0);
-      const totSld = mCoupons.reduce((s, x) => s + (Number(x.sold) || 0), 0);
-      quotaEl.textContent = `📊 ${sName} এর বণ্টন: ${totIss}টি | বিক্রি: ${totSld}টি | অবিক্রিত: ${Math.max(0, totIss - totSld)}টি`;
+      if (mCoupons.length === 0) {
+        quotaEl.innerHTML = '';
+        return;
+      }
+
+      // কুপন ক্যাটাগরি ও মূল্য অনুযায়ী গ্রুপ করে ডিটেইলস তৈরি
+      const tierMap = new Map();
+      mCoupons.forEach(c => {
+        const price = Number(c.unitPrice) || 0;
+        const label = c.tierLabel || 'কুপন';
+        const key = `${price}__${label}`;
+        if (!tierMap.has(key)) {
+          tierMap.set(key, { label, price, issued: 0, sold: 0 });
+        }
+        const entry = tierMap.get(key);
+        entry.issued += Number(c.issued) || 0;
+        entry.sold += Number(c.sold) || 0;
+      });
+
+      const items = Array.from(tierMap.values()).sort((a, b) => a.price - b.price);
+      let totIss = 0, totSld = 0;
+
+      const rowsHtml = items.map(it => {
+        const unsold = Math.max(0, it.issued - it.sold);
+        totIss += it.issued;
+        totSld += it.sold;
+        const priceTag = it.price > 0 ? `${it.price} ৳` : 'কাস্টম অংক';
+        return `
+          <tr>
+            <td style="padding:5px 8px;"><strong>${escapeHtml(it.label)}</strong> (${priceTag})</td>
+            <td style="padding:5px 8px; text-align:center;"><strong>${it.issued} টি</strong></td>
+            <td style="padding:5px 8px; text-align:center; color:var(--success); font-weight:700;">${it.sold} টি</td>
+            <td style="padding:5px 8px; text-align:center; color:${unsold > 0 ? 'var(--primary)' : 'var(--text-muted)'}; font-weight:700;">${unsold} টি</td>
+          </tr>
+        `;
+      }).join('');
+
+      const totUnsold = Math.max(0, totIss - totSld);
+
+      quotaEl.innerHTML = `
+        <div style="background:#FFFDF9; border:1.5px solid var(--gold); border-radius:8px; padding:10px 12px; box-shadow:0 2px 6px rgba(43,35,29,0.05);">
+          <div style="font-weight:700; color:var(--primary); font-size:0.92rem; margin-bottom:6px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+            <span>📊 ${escapeHtml(sName)} — কুপন অনুযায়ী বণ্টন, বিক্রি ও অবশিষ্ট হিসাব</span>
+            <span style="font-size:0.84rem; color:var(--text-dark);">সর্বমোট: বণ্টন <strong>${totIss}টি</strong> | বিক্রি <strong style="color:var(--success);">${totSld}টি</strong> | হাতে অবশিষ্ট <strong style="color:var(--primary);">${totUnsold}টি</strong></span>
+          </div>
+          <div class="table-responsive">
+            <table style="font-size:0.84rem; margin:0;">
+              <thead>
+                <tr>
+                  <th style="padding:5px 8px;">কুপনের ধরন ও মূল্য</th>
+                  <th style="padding:5px 8px; text-align:center;">বণ্টন (নেওয়া হয়েছে)</th>
+                  <th style="padding:5px 8px; text-align:center;">বিক্রি হয়েছে</th>
+                  <th style="padding:5px 8px; text-align:center;">হাতে অবশিষ্ট (অবিক্রিত)</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+              <tfoot>
+                <tr style="background:#F5F0E6; font-weight:700;">
+                  <td style="padding:5px 8px;">সর্বমোট</td>
+                  <td style="padding:5px 8px; text-align:center;">${totIss} টি</td>
+                  <td style="padding:5px 8px; text-align:center; color:var(--success);">${totSld} টি</td>
+                  <td style="padding:5px 8px; text-align:center; color:var(--primary);">${totUnsold} টি</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      `;
     }
   }
 
