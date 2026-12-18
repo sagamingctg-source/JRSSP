@@ -290,6 +290,13 @@
 
   /* Hide edit/delete/add controls when logged in as viewer-only */
   body.viewer-logged-in:not(.admin-logged-in) .viewer-hide-edit { display: none !important; }
+  body.viewer-logged-in.viewer-can-coupon-edit:not(.admin-logged-in) .viewer-coupon-edit-hide { display: none !important; }
+  body.viewer-logged-in.viewer-can-coupon-edit:not(.admin-logged-in) .viewer-coupon-edit-show { display: inline-flex !important; }
+  body.viewer-logged-in.viewer-can-coupon-edit:not(.admin-logged-in) div.viewer-coupon-edit-show,
+  body.viewer-logged-in.viewer-can-coupon-edit:not(.admin-logged-in) panel.viewer-coupon-edit-show { display: block !important; }
+  .viewer-io-approve-nav { display: none; }
+  body.admin-logged-in .viewer-io-approve-nav,
+  body.viewer-logged-in.viewer-can-io-approve:not(.admin-logged-in) .viewer-io-approve-nav { display: flex; }
 
   .badge-count {
     background: var(--gold);
@@ -438,6 +445,72 @@
   @media print {
     .committee-viewer-tabs-bar {
       display: none !important;
+    }
+  }
+
+
+  /* Universal Section Tab Bar (Matching Committee & Roles Tab Design) */
+  .section-tab-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: #FCF8EE;
+    border: 1.5px solid var(--gold);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .section-tab-btn {
+    background: #FFFDF9;
+    border: 1.5px solid var(--border-color);
+    border-bottom: 3px solid var(--primary);
+    border-radius: 8px;
+    padding: 8px 14px;
+    cursor: pointer;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    transition: all 0.18s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .section-tab-btn:hover {
+    background: #FBF4E6;
+    border-color: var(--gold);
+  }
+  .section-tab-btn.active {
+    background: var(--primary);
+    color: #FFF9F0;
+    border-color: var(--primary-dark);
+    border-bottom: 3px solid var(--gold-light);
+  }
+  .section-tab-count {
+    background: rgba(126, 46, 34, 0.12);
+    color: var(--primary-dark);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 12px;
+  }
+  .section-tab-btn.active .section-tab-count {
+    background: var(--gold);
+    color: #2B1A08;
+  }
+  .section-tab-pane {
+    display: none;
+  }
+  .section-tab-pane.active-pane {
+    display: block;
+    animation: fadeIn 0.2s ease;
+  }
+  @media print {
+    .section-tab-bar {
+      display: none !important;
+    }
+    .section-tab-pane {
+      display: block !important;
     }
   }
 
@@ -820,6 +893,7 @@
 
     <div class="header-actions no-print" id="headerActionsArea">
       <span id="adminStatusBadge" class="status-pill status-pending">সদস্য ভিউ</span>
+      <button type="button" class="btn btn-outline btn-sm admin-only-nav" id="downloadPortalHtmlBtn" onclick="downloadUpdatedPortalHtml()">⬇️ HTML ডাউনলোড</button>
       <button type="button" class="btn btn-danger btn-sm" id="sessionLogoutBtn" style="display:none;" onclick="logoutCurrentSession()">🚪 লগআউট</button>
       <button type="button" class="floral-header-trigger" id="secretFlowerHeaderBtn" aria-label="" onclick="openPortalSelectorModal()">❀</button>
     </div>
@@ -831,7 +905,8 @@
   <nav class="sidebar no-print">
     <div class="nav-group-label">সাধারণ মেনু</div>
     <div class="nav-item active" data-tab="coupon-entry" onclick="switchTab('coupon-entry', this)">🎟️ কুপন এন্ট্রি</div>
-    <div class="nav-item" data-tab="entry" onclick="switchTab('entry', this)">✍️ আয়-ব্যয় এন্ট্রি</div>
+    <div class="nav-item" data-tab="entry" onclick="switchTab('entry', this)">💸 ব্যয় এন্ট্রি</div>
+    <div class="nav-item" data-tab="income-entry" onclick="switchTab('income-entry', this)">💰 আয় এন্ট্রি</div>
     <div class="nav-item" data-tab="committees" onclick="switchTab('committees', this)">👥 কমিটি ও উপকমিটি</div>
     <div class="nav-item" data-tab="schedule" onclick="switchTab('schedule', this)">📅 অনুষ্ঠানসূচি</div>
 
@@ -839,9 +914,15 @@
     <div class="nav-item viewer-only-nav" data-tab="viewer-members" onclick="switchTab('viewer-members', this)">📋 সদস্য তালিকা</div>
     <div class="nav-item viewer-only-nav" data-tab="committees" onclick="switchTab('committees', this)">🏛️ কমিটি এবং পদসমূহ</div>
     <div class="nav-item viewer-only-nav" data-tab="coupons" onclick="switchTab('coupons', this)">🎟️ কুপন হিসাব</div>
+    <div class="nav-item viewer-only-nav" data-tab="member-collection" onclick="switchTab('member-collection', this)">💳 সদস্য থেকে টাকা গ্রহণ</div>
     <div class="nav-item viewer-only-nav" data-tab="dashboard" onclick="switchTab('dashboard', this)">📊 ড্যাশবোর্ড ও হিসাব</div>
     <div class="nav-item viewer-only-nav" data-tab="budget" onclick="switchTab('budget', this)">💼 বাজেট ও তুলনা</div>
     <div class="nav-item viewer-only-nav" data-tab="sponsors" onclick="switchTab('sponsors', this)">🤝 স্পনসর তালিকা</div>
+
+    <div class="nav-item viewer-io-approve-nav" data-tab="approvals" onclick="switchTab('approvals', this)">
+      <span>✅ আয়-ব্যয় রিসিভ / বাতিল</span>
+      <span class="badge-count" id="viewerPendingBadge">0</span>
+    </div>
 
     <div class="nav-group-label admin-only-nav">সুপার অ্যাডমিন সেক্টর</div>
     <div class="nav-item admin-only-nav" data-tab="dashboard" onclick="switchTab('dashboard', this)">📊 ড্যাশবোর্ড ও হিসাব</div>
@@ -854,6 +935,7 @@
       <span class="badge-count" id="pendingBadge">0</span>
     </div>
     <div class="nav-item admin-only-nav" data-tab="coupons" onclick="switchTab('coupons', this)">🎟️ কুপন হিসাব</div>
+    <div class="nav-item admin-only-nav" data-tab="member-collection" onclick="switchTab('member-collection', this)">💳 সদস্য থেকে টাকা গ্রহণ</div>
     <div class="nav-item admin-only-nav" data-tab="budget" onclick="switchTab('budget', this)">💼 বাজেট ও তুলনা</div>
     <div class="nav-item admin-only-nav" data-tab="sponsors" onclick="switchTab('sponsors', this)">🤝 স্পনসর তালিকা</div>
     <div class="nav-item admin-only-nav" data-tab="settings" onclick="switchTab('settings', this)">⚙️ মাস্টার সেটিংস</div>
@@ -936,7 +1018,7 @@
     <!-- 1B. OPEN: INCOME / EXPENSE ENTRY -->
     <section id="sec-entry" class="section">
       <div class="section-header">
-        <h2>✍️ আয়-ব্যয় এন্ট্রি (বাইরের সদস্য ভিউ)</h2>
+        <h2>💸 ব্যয় / খরচ এন্ট্রি</h2>
         <button class="btn btn-gold no-print" onclick="triggerPrint('all')">🖨️ PDF / প্রিন্ট</button>
       </div>
 
@@ -951,13 +1033,7 @@
               <label>তারিখ *</label>
               <input type="date" id="txDate" required>
             </div>
-            <div class="form-group">
-              <label>ধরন *</label>
-              <select id="txType" required>
-                <option value="expense">ব্যয় / খরচ (Expense)</option>
-                <option value="income">আয় / জমা (Income)</option>
-              </select>
-            </div>
+            <input type="hidden" id="txType" value="expense">
             <div class="form-group">
               <label>সদস্যের নাম (ড্রপডাউন) *</label>
               <select id="txMember" required></select>
@@ -998,6 +1074,159 @@
               </tr>
             </thead>
             <tbody id="recentSubmissionsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1C. OPEN: SEPARATE INCOME ENTRY -->
+    <section id="sec-income-entry" class="section">
+      <div class="section-header">
+        <h2>💰 আয় / জমা এন্ট্রি</h2>
+        <button class="btn btn-gold no-print" onclick="triggerPrint('all')">🖨️ PDF / প্রিন্ট</button>
+      </div>
+
+      <div class="panel no-print">
+        <h3>নতুন আয়ের এন্ট্রি জমা দিন</h3>
+        <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:14px;">
+          * সাধারণ অনুদান, সদস্য চাঁদা বা অন্যান্য আয়ের এন্ট্রি এখান থেকে জমা দিন। (কুপন বিক্রির টাকা আলাদাভাবে <strong>সদস্য থেকে টাকা গ্রহণ</strong> সেকশন থেকে রিসিভ করতে পারেন।)
+        </p>
+        <form id="incomeTxForm" onsubmit="submitIncomeEntry(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>তারিখ *</label>
+              <input type="date" id="incTxDate" required>
+            </div>
+            <div class="form-group">
+              <label>সদস্যের নাম (ড্রপডাউন) *</label>
+              <select id="incTxMember" required></select>
+            </div>
+            <div class="form-group">
+              <label>আয়ের নাম / উৎস *</label>
+              <input type="text" id="incTxTitle" placeholder="যেমন: সদস্য চাঁদা, ব্যক্তিগত অনুদান" required>
+            </div>
+            <div class="form-group">
+              <label>টাকার পরিমাণ (৳) *</label>
+              <input type="number" id="incTxAmount" min="1" step="any" placeholder="যেমন: ৫০০০" required>
+            </div>
+            <div class="form-group">
+              <label>বিস্তারিত বিবরণ / রেফারেন্স</label>
+              <input type="text" id="incTxNote" placeholder="রসিদ নম্বর বা মন্তব্য">
+            </div>
+          </div>
+          <div style="margin-top:14px;">
+            <button type="submit" class="btn btn-success">💰 আয়ের এন্ট্রি জমা দিন</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h3>সাম্প্রতিক জমা দেওয়া আয়ের এন্ট্রিসমূহ</h3>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>তারিখ</th>
+                <th>সদস্য</th>
+                <th>আয়ের নাম</th>
+                <th>বিবরণ</th>
+                <th>নির্ধারিত খাত</th>
+                <th style="text-align:right;">টাকা (৳)</th>
+                <th>অবস্থা</th>
+              </tr>
+            </thead>
+            <tbody id="recentIncomeSubmissionsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6A. MEMBER COLLECTION & COUPON DUE TRACKER -->
+    <section id="sec-member-collection" class="section">
+      <div class="section-header">
+        <h2>💳 সদস্য অনুসারে টাকা গ্রহণ (কুপন জমা ও বকেয়া হিসাব)</h2>
+        <button class="btn btn-gold no-print" onclick="triggerPrint('all')">🖨️ PDF / প্রিন্ট</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="label">সদস্যদের মোট কুপন বিক্রি (প্রাপ্য)</div>
+          <div class="value" id="mcStatTotalSold">০ ৳</div>
+        </div>
+        <div class="stat-card green-top">
+          <div class="label">মোট জমাকৃত / গৃহীত টাকা</div>
+          <div class="value" id="mcStatTotalCollected">০ ৳</div>
+        </div>
+        <div class="stat-card red-top">
+          <div class="label">সদস্যদের কাছে মোট বকেয়া</div>
+          <div class="value" id="mcStatTotalDue">০ ৳</div>
+        </div>
+      </div>
+
+      <div class="panel no-print viewer-hide-edit viewer-coupon-edit-show">
+        <h3>সদস্যের কাছ থেকে কুপন/বিক্রিত টাকা গ্রহণ করুন</h3>
+        <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:12px;">
+          * সদস্যের মোট কুপন বিক্রির টাকা থেকে তিনি যত টাকা এখন জমা দিচ্ছেন তা এন্ট্রি করুন। বাকি টাকা স্বয়ংক্রিয়ভাবে তার <strong>বকেয়া (Due)</strong> হিসেবে থাকবে এবং জমাকৃত টাকা সরাসরি <strong>মূল আয়-ব্যয় ড্যাশবোর্ডের আয়ে</strong> যুক্ত হবে।
+        </p>
+        <form onsubmit="submitMemberCollection(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>সদস্য নির্বাচন করুন *</label>
+              <select id="mcMemberSelect" required onchange="updateMemberCollectionPreview()"></select>
+            </div>
+            <div class="form-group">
+              <label>তারিখ *</label>
+              <input type="date" id="mcDate" required>
+            </div>
+            <div class="form-group">
+              <label>গৃহীত / জমাকৃত টাকা (৳) *</label>
+              <input type="number" id="mcAmount" min="1" step="any" placeholder="যেমন: ১০০০০" required>
+            </div>
+            <div class="form-group">
+              <label>নোট / রসিদ নম্বর / মাধ্যম</label>
+              <input type="text" id="mcNote" placeholder="যেমন: নগদ / বিকাশ / রসিদ নং">
+            </div>
+          </div>
+          <div id="mcMemberPreviewBox" style="margin-top:10px;"></div>
+          <div style="margin-top:12px;">
+            <button type="submit" class="btn btn-success">✅ টাকা গ্রহণ ও আয়ে যুক্ত করুন</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h3>সদস্যভিত্তিক মোট প্রাপ্য, জমা ও বকেয়া সারসংক্ষেপ</h3>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>ক্রমিক</th>
+                <th>সদস্যের নাম</th>
+                <th style="text-align:right;">কুপন বিক্রি (মোট প্রাপ্য ৳)</th>
+                <th style="text-align:right;">জমাকৃত টাকা (৳)</th>
+                <th style="text-align:right;">বকেয়া (৳)</th>
+                <th class="no-print viewer-hide-edit viewer-coupon-edit-show">অ্যাকশন</th>
+              </tr>
+            </thead>
+            <tbody id="mcSummaryTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>সদস্যদের কাছ থেকে টাকা গ্রহণের ইতিহাস (রসিদ লগ)</h3>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>তারিখ</th>
+                <th>সদস্যের নাম</th>
+                <th style="text-align:right;">গৃহীত টাকা (৳)</th>
+                <th>নোট / মাধ্যম</th>
+                <th class="no-print viewer-hide-edit viewer-coupon-edit-show">অ্যাকশন</th>
+              </tr>
+            </thead>
+            <tbody id="mcHistoryTableBody"></tbody>
           </table>
         </div>
       </div>
@@ -1303,7 +1532,7 @@
         </div>
       </div>
 
-      <div class="panel no-print viewer-hide-edit">
+      <div class="panel no-print viewer-hide-edit viewer-coupon-edit-show">
         <h3>কুপন বণ্টন, বিজ্ঞাপন/অনুদান বরাদ্দ ও হাতে-হাতে জমা</h3>
         <form onsubmit="addCouponRecord(event)">
           <div class="form-grid">
@@ -1939,6 +2168,20 @@
                   <option value="false">নিষিদ্ধ (শুধু দেখতে পারবে)</option>
                 </select>
               </div>
+              <div class="form-group">
+                <label>আয়-ব্যয় রিসিভ/বাতিল অনুমতি</label>
+                <select id="vcAllowIoApproval">
+                  <option value="false">না (শুধু ভিউ)</option>
+                  <option value="true">হ্যাঁ (রিসিভ / বাতিল করতে পারবে)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>কুপন এন্ট্রি ও হিসাব এডিট অনুমতি</label>
+                <select id="vcAllowCouponEdit">
+                  <option value="false">না (শুধু ভিউ)</option>
+                  <option value="true">হ্যাঁ (এন্ট্রি ও এডিট করতে পারবে)</option>
+                </select>
+              </div>
               <div class="form-group" style="display:flex; gap:6px; flex-direction:row; flex-wrap:wrap; align-items:end;">
                 <button type="submit" class="btn btn-primary btn-sm">💾 পাসওয়ার্ড সেভ</button>
                 <button type="button" class="btn btn-outline btn-sm" onclick="revokeViewerCredential()">🚫 বাতিল</button>
@@ -2240,6 +2483,7 @@
     committeeAssignments: [],
     schedules: [],
     budgets: [],
+    memberCollections: [],
     viewerAccounts: [],
     viewerActivityLogs: []
   };
@@ -2276,6 +2520,7 @@
         phone: m.phone || ''
       }));
       merged.couponSales = merged.couponSales || [];
+      merged.memberCollections = merged.memberCollections || [];
       merged.viewerAccounts = merged.viewerAccounts || [];
       merged.viewerActivityLogs = merged.viewerActivityLogs || [];
       return merged;
@@ -2303,7 +2548,7 @@
 
   window.onload = () => {
     const today = new Date().toISOString().split('T')[0];
-    ['txDate', 'spDate', 'schDate', 'pubCpDate'].forEach(id => {
+    ['txDate', 'incTxDate', 'mcDate', 'spDate', 'schDate', 'pubCpDate'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.value = today;
     });
@@ -2353,8 +2598,12 @@
   }
 
   function switchTab(tabId, el) {
-    const adminOnlyTabs = ['viewer-audit', 'approvals', 'settings'];
-    const viewerAllowedTabs = ['viewer-members', 'coupons', 'dashboard', 'budget', 'sponsors'];
+    const adminOnlyTabs = ['viewer-audit', 'settings'];
+    const viewerAllowedTabs = ['viewer-members', 'coupons', 'dashboard', 'budget', 'sponsors', 'member-collection'];
+    if (tabId === 'approvals' && !isAdminLoggedIn && !(activeViewerSession && activeViewerSession.allowIoApproval)) {
+      alert('আয়-ব্যয় এন্ট্রি রিসিভ বা বাতিল করার অনুমতি আপনার অ্যাকাউন্টে দেওয়া হয়নি।');
+      return;
+    }
     if (adminOnlyTabs.includes(tabId) && !isAdminLoggedIn) {
       alert('এই সেকশনটি শুধুমাত্র সুপার অ্যাডমিনের জন্য সংরক্ষিত।');
       return;
@@ -2374,6 +2623,8 @@
     if (tabId === 'committees') renderCommittees();
     if (tabId === 'schedule') renderSchedules();
     if (tabId === 'viewer-members') renderViewerMembersSection();
+    if (tabId === 'member-collection') renderMemberCollection();
+    if (tabId === 'income-entry') renderIncomeEntryTable();
   }
 
   function jumpToCommitteeSettings() {
@@ -2456,7 +2707,7 @@
     const arrayKeys = [
       'members', 'couponTiers', 'incomeCategories', 'expenseCategories',
       'committeeNames', 'roles', 'transactions', 'coupons', 'couponSales',
-      'sponsors', 'committeeAssignments', 'schedules', 'budgets',
+      'sponsors', 'committeeAssignments', 'schedules', 'budgets', 'memberCollections',
       'viewerAccounts', 'viewerActivityLogs'
     ];
     const normalized = {
@@ -2515,6 +2766,8 @@
       ...v,
       active: v.active === true || String(v.active).toLowerCase() === 'true',
       allowPrint: v.allowPrint === true || String(v.allowPrint).toLowerCase() === 'true',
+      allowIoApproval: v.allowIoApproval === true || String(v.allowIoApproval).toLowerCase() === 'true',
+      allowCouponEdit: v.allowCouponEdit === true || String(v.allowCouponEdit).toLowerCase() === 'true',
       loginCount: Number(v.loginCount) || 0,
       printCount: Number(v.printCount) || 0
     }));
@@ -2721,8 +2974,13 @@
       if (schJumpBtn) schJumpBtn.style.display = 'inline-flex';
     } else if (activeViewerSession) {
       document.body.classList.add('viewer-logged-in');
-      const printTag = activeViewerSession.allowPrint ? 'প্রিন্ট অনুমোদিত' : 'শুধু ভিউ';
-      badge.textContent = `👤 ভিউয়ার: ${activeViewerSession.memberLabel} (${printTag})`;
+      syncViewerBodyPermissionClasses();
+      const perms = [];
+      if (activeViewerSession.allowPrint) perms.push('প্রিন্ট');
+      if (activeViewerSession.allowIoApproval) perms.push('আয়-ব্যয় রিসিভ');
+      if (activeViewerSession.allowCouponEdit) perms.push('কুপন এডিট');
+      const permTag = perms.length ? perms.join(', ') : 'শুধু ভিউ';
+      badge.textContent = `👤 ভিউয়ার: ${activeViewerSession.memberLabel} (${permTag})`;
       badge.className = 'status-pill status-approved';
       if (logoutBtn) logoutBtn.style.display = 'inline-flex';
       if (jumpBtn) jumpBtn.style.display = 'none';
@@ -2751,6 +3009,8 @@
     renderSettingsPanel();
     renderPublicCouponSales();
     renderRecentSubmissions();
+    renderIncomeEntryTable();
+    renderMemberCollection();
     renderApprovals();
     renderDashboard();
     renderCoupons();
@@ -2843,7 +3103,7 @@
   }
 
   function populateAllDropdowns() {
-    ['txMember', 'cpMember', 'spMember', 'cmMember', 'schMember'].forEach(id => {
+    ['txMember', 'incTxMember', 'mcMemberSelect', 'cpMember', 'spMember', 'cmMember', 'schMember'].forEach(id => {
       const sel = document.getElementById(id);
       if (!sel) return;
       const prev = sel.value;
@@ -3312,6 +3572,8 @@
   function renderApprovals() {
     const pendingList = appData.transactions.filter(t => t.status === 'pending');
     document.getElementById('pendingBadge').textContent = pendingList.length;
+    const vPend = document.getElementById('viewerPendingBadge');
+    if (vPend) vPend.textContent = pendingList.length;
 
     const tbody = document.getElementById('pendingApprovalsBody');
     if (pendingList.length === 0) {
@@ -3348,7 +3610,15 @@
     }).join('');
   }
 
+  function canApproveTransactions() {
+    return isAdminLoggedIn || !!(activeViewerSession && activeViewerSession.allowIoApproval);
+  }
+  function canEditCoupons() {
+    return isAdminLoggedIn || !!(activeViewerSession && activeViewerSession.allowCouponEdit);
+  }
+
   function quickAddCatForApproval(txId, type) {
+    if (!canApproveTransactions()) return alert('খাত যুক্ত বা অনুমোদনের অনুমতি আপনার নেই।');
     const input = document.getElementById('quickCat_' + txId);
     const val = input ? input.value.trim() : '';
     if (!val) return alert('নতুন খাতের নাম লিখুন।');
@@ -3365,7 +3635,7 @@
   }
 
   function approveTransaction(id) {
-    if (!isAdminLoggedIn) return;
+    if (!canApproveTransactions()) return alert('আয়-ব্যয় এন্ট্রি অনুমোদনের অনুমতি আপনার নেই।');
     const catSelect = document.getElementById('approveCat_' + id);
     const chosenCat = catSelect ? catSelect.value : '';
     if (!chosenCat) return alert('অনুগ্রহ করে একটি খাত নির্বাচন করুন।');
@@ -3380,7 +3650,7 @@
   }
 
   function rejectTransaction(id) {
-    if (!isAdminLoggedIn) return;
+    if (!canApproveTransactions()) return alert('আয়-ব্যয় এন্ট্রি বাতিলের অনুমতি আপনার নেই।');
     if (!confirm('এই রিকোয়েস্টটি বাতিল করতে চান?')) return;
     const tx = appData.transactions.find(x => x.id === id);
     if (tx) {
@@ -3541,8 +3811,8 @@
   }
 
   function editCurrentlySelectedMember() {
-    if (!isAdminLoggedIn) {
-      alert('ভিউয়ার লগইনে শুধুমাত্র হিসাব দেখা যাবে, কোনো এডিট করা যাবে না।');
+    if (!canEditCoupons()) {
+      alert('কুপন হিসাব এডিট করার অনুমতি আপনার অ্যাকাউন্টে দেওয়া হয়নি।');
       return;
     }
     const selMember = document.getElementById('cpSelectMember');
@@ -3671,7 +3941,7 @@
   function renderCoupons() {
     const container = document.getElementById('couponDynamicContent');
     if (!container) return;
-    const isViewerOnly = !isAdminLoggedIn && !!activeViewerSession;
+    const isViewerOnly = !isAdminLoggedIn && !!activeViewerSession && !canEditCoupons();
     const mode = (document.getElementById('cpViewMode') && document.getElementById('cpViewMode').value) || 'member';
     const selMember = (document.getElementById('cpSelectMember') && document.getElementById('cpSelectMember').value) || '__ALL__';
     const selTier = (document.getElementById('cpSelectTier') && document.getElementById('cpSelectTier').value) || '__ALL__';
@@ -3763,8 +4033,8 @@
   }
 
   function openMemberAllTiersEdit(encodedMember) {
-    if (!isAdminLoggedIn) {
-      alert('ভিউয়ার লগইনে শুধুমাত্র হিসাব দেখা যাবে, কোনো এডিট করা যাবে না।');
+    if (!canEditCoupons()) {
+      alert('কুপন হিসাব এডিট করার অনুমতি আপনার অ্যাকাউন্টে দেওয়া হয়নি।');
       return;
     }
     const memberName = decodeURIComponent(encodedMember);
@@ -3819,8 +4089,8 @@
   }
 
   function editCoupon(id) {
-    if (!isAdminLoggedIn) {
-      alert('ভিউয়ার লগইনে শুধুমাত্র হিসাব দেখা যাবে, কোনো এডিট করা যাবে না।');
+    if (!canEditCoupons()) {
+      alert('কুপন হিসাব এডিট করার অনুমতি আপনার অ্যাকাউন্টে দেওয়া হয়নি।');
       return;
     }
     const c = appData.coupons.find(x => x.id === id);
@@ -4628,6 +4898,225 @@
     saveData();
   }
 
+
+  // =========================================================================
+  // SEPARATE INCOME ENTRY & MEMBER COLLECTION (COUPON DEPOSIT & DUE TRACKER)
+  // =========================================================================
+  function submitIncomeEntry(e) {
+    e.preventDefault();
+    const member = document.getElementById('incTxMember').value;
+    if (!member) return alert('সদস্যের নাম নির্বাচন করুন।');
+
+    const tx = {
+      id: 'tx_' + Date.now(),
+      date: document.getElementById('incTxDate').value,
+      type: 'income',
+      member,
+      title: document.getElementById('incTxTitle').value.trim(),
+      amount: parseFloat(document.getElementById('incTxAmount').value) || 0,
+      note: document.getElementById('incTxNote').value.trim(),
+      category: '',
+      status: 'pending'
+    };
+
+    appData.transactions.unshift(tx);
+    document.getElementById('incTxTitle').value = '';
+    document.getElementById('incTxAmount').value = '';
+    document.getElementById('incTxNote').value = '';
+    saveData();
+    alert('আয়ের এন্ট্রি জমা হয়েছে! অনুমোদনের পর এটি মূল আয়ে যুক্ত হবে।');
+  }
+
+  function renderIncomeEntryTable() {
+    const tbody = document.getElementById('recentIncomeSubmissionsBody');
+    if (!tbody) return;
+    const list = appData.transactions.filter(t => t.type === 'income').slice(0, 25);
+    if (list.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">এখনো কোনো আয়ের এন্ট্রি জমা দেওয়া হয়নি।</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = list.map(t => {
+      const st = t.status === 'approved'
+        ? `<span class="status-pill status-approved">অনুমোদিত</span>`
+        : t.status === 'rejected'
+        ? `<span class="status-pill status-rejected">বাতিল</span>`
+        : `<span class="status-pill status-pending">অপেক্ষমাণ</span>`;
+      return `<tr>
+        <td>${t.date}</td>
+        <td>${escapeHtml(t.member)}</td>
+        <td><strong>${escapeHtml(t.title || '-')}</strong></td>
+        <td>${escapeHtml(t.note || '-')}</td>
+        <td>${escapeHtml(t.category || 'অনির্ধারিত')}</td>
+        <td style="text-align:right; font-weight:700;">${formatMoney(t.amount)}</td>
+        <td>${st}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function getMemberCouponFinancials(memberName) {
+    let totalSoldVal = 0;
+    let totalDirectDep = 0;
+    appData.coupons.filter(c => c.member === memberName).forEach(c => {
+      totalSoldVal += (Number(c.sold) || 0) * (Number(c.unitPrice) || 0);
+      totalDirectDep += (Number(c.deposited) || 0);
+    });
+    const collectedViaLog = (appData.memberCollections || [])
+      .filter(mc => mc.member === memberName)
+      .reduce((sum, mc) => sum + (Number(mc.amount) || 0), 0);
+    const totalCollected = Math.max(totalDirectDep, collectedViaLog);
+    const due = Math.max(0, totalSoldVal - totalCollected);
+    return { totalSoldVal, totalCollected, due };
+  }
+
+  function updateMemberCollectionPreview() {
+    const member = document.getElementById('mcMemberSelect')?.value || '';
+    const box = document.getElementById('mcMemberPreviewBox');
+    if (!box) return;
+    if (!member) {
+      box.innerHTML = '';
+      return;
+    }
+    const fin = getMemberCouponFinancials(member);
+    box.innerHTML = `
+      <div style="background:#FFFDF9; border:1.5px solid var(--gold); border-radius:8px; padding:10px 14px; display:flex; gap:18px; flex-wrap:wrap; font-size:0.9rem;">
+        <span>মোট কুপন বিক্রি (প্রাপ্য): <strong>${formatMoney(fin.totalSoldVal)}</strong></span>
+        <span style="color:var(--success);">মোট জমা: <strong>${formatMoney(fin.totalCollected)}</strong></span>
+        <span style="color:${fin.due > 0 ? 'var(--danger)' : 'var(--success)'};">বকেয়া (Due): <strong>${formatMoney(fin.due)}</strong></span>
+      </div>
+    `;
+  }
+
+  function submitMemberCollection(e) {
+    e.preventDefault();
+    if (!canEditCoupons()) {
+      alert('টাকা গ্রহণ করার অনুমতি আপনার অ্যাকাউন্টে দেওয়া হয়নি।');
+      return;
+    }
+    const member = document.getElementById('mcMemberSelect').value;
+    const date = document.getElementById('mcDate').value;
+    const amount = parseFloat(document.getElementById('mcAmount').value) || 0;
+    const note = (document.getElementById('mcNote').value || '').trim();
+    if (!member || amount <= 0) return alert('সদস্য নির্বাচন করুন এবং সঠিক টাকার অংক লিখুন।');
+
+    appData.memberCollections = appData.memberCollections || [];
+    appData.memberCollections.unshift({
+      id: 'mc_' + Date.now(),
+      date: date || new Date().toISOString().split('T')[0],
+      member,
+      amount,
+      note
+    });
+
+    // Also reflect the deposit in the member's coupon record so Dashboard Income stays in sync
+    let memberCoupon = appData.coupons.find(c => c.member === member);
+    if (!memberCoupon) {
+      memberCoupon = {
+        id: 'cp_' + Date.now(),
+        member,
+        tierId: '',
+        tierLabel: 'কুপন জমা (সমন্বিত)',
+        unitPrice: 0,
+        issued: 0,
+        sold: 0,
+        deposited: 0,
+        note: 'সদস্য টাকা গ্রহণ থেকে যুক্ত'
+      };
+      appData.coupons.push(memberCoupon);
+    }
+    memberCoupon.deposited = (Number(memberCoupon.deposited) || 0) + amount;
+
+    document.getElementById('mcAmount').value = '';
+    document.getElementById('mcNote').value = '';
+    saveData();
+    updateMemberCollectionPreview();
+    alert(`"${member}" এর কাছ থেকে ${formatMoney(amount)} গ্রহণ করা হয়েছে এবং মূল আয়ে যুক্ত হয়েছে!`);
+  }
+
+  function quickCollectFromMember(encodedMember) {
+    const member = decodeURIComponent(encodedMember);
+    const sel = document.getElementById('mcMemberSelect');
+    if (sel) {
+      sel.value = member;
+      updateMemberCollectionPreview();
+      sel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    const amtInp = document.getElementById('mcAmount');
+    if (amtInp) setTimeout(() => amtInp.focus(), 200);
+  }
+
+  function deleteMemberCollection(id) {
+    if (!canEditCoupons()) return alert('মুছে ফেলার অনুমতি আপনার নেই।');
+    if (!confirm('এই টাকা গ্রহণের রসিদটি মুছে ফেলতে চান?')) return;
+    const item = (appData.memberCollections || []).find(x => x.id === id);
+    if (!item) return;
+    appData.memberCollections = appData.memberCollections.filter(x => x.id !== id);
+    const mc = appData.coupons.find(c => c.member === item.member && (Number(c.deposited) || 0) >= item.amount);
+    if (mc) {
+      mc.deposited = Math.max(0, (Number(mc.deposited) || 0) - item.amount);
+    }
+    saveData();
+  }
+
+  function renderMemberCollection() {
+    const sumBody = document.getElementById('mcSummaryTableBody');
+    const histBody = document.getElementById('mcHistoryTableBody');
+    if (!sumBody || !histBody) return;
+
+    const allMembers = Array.from(new Set([
+      ...appData.coupons.map(c => c.member),
+      ...(appData.memberCollections || []).map(mc => mc.member)
+    ])).filter(Boolean);
+
+    let grandSold = 0, grandCollected = 0, grandDue = 0;
+    if (allMembers.length === 0) {
+      sumBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">কোনো সদস্যের কুপন বা জমার হিসাব নেই।</td></tr>`;
+    } else {
+      sumBody.innerHTML = allMembers.map((mName, idx) => {
+        const fin = getMemberCouponFinancials(mName);
+        grandSold += fin.totalSoldVal;
+        grandCollected += fin.totalCollected;
+        grandDue += fin.due;
+        const enc = encodeURIComponent(mName);
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td><strong>${escapeHtml(mName)}</strong></td>
+            <td style="text-align:right; font-weight:600;">${formatMoney(fin.totalSoldVal)}</td>
+            <td style="text-align:right; color:var(--success); font-weight:700;">${formatMoney(fin.totalCollected)}</td>
+            <td style="text-align:right; color:${fin.due > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight:700;">${formatMoney(fin.due)}</td>
+            <td class="no-print viewer-hide-edit viewer-coupon-edit-show">
+              <button type="button" class="btn btn-success btn-sm" onclick="quickCollectFromMember('${enc}')">💳 টাকা জমা নিন</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    const sSold = document.getElementById('mcStatTotalSold');
+    const sCol = document.getElementById('mcStatTotalCollected');
+    const sDue = document.getElementById('mcStatTotalDue');
+    if (sSold) sSold.textContent = formatMoney(grandSold);
+    if (sCol) sCol.textContent = formatMoney(grandCollected);
+    if (sDue) sDue.textContent = formatMoney(grandDue);
+
+    const hist = appData.memberCollections || [];
+    if (hist.length === 0) {
+      histBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">এখনো কোনো টাকা গ্রহণের রসিদ নেই।</td></tr>`;
+    } else {
+      histBody.innerHTML = hist.map(h => `
+        <tr>
+          <td>${escapeHtml(h.date)}</td>
+          <td><strong>${escapeHtml(h.member)}</strong></td>
+          <td style="text-align:right; color:var(--success); font-weight:700;">${formatMoney(h.amount)}</td>
+          <td>${escapeHtml(h.note || '-')}</td>
+          <td class="no-print viewer-hide-edit viewer-coupon-edit-show">
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteMemberCollection('${h.id}')">🗑️</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+  }
+
   function openEditModal(title, html) { document.getElementById('editModalTitle').textContent = title; document.getElementById('editModalBody').innerHTML = html; document.getElementById('editModal').classList.add('open'); }
   function closeEditModal() { document.getElementById('editModal').classList.remove('open'); }
   function formatMoney(num) { return Number(num || 0).toLocaleString('bn-BD', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' ৳'; }
@@ -4710,6 +5199,8 @@
       memberLabel,
       viewerId: memberLabel,
       allowPrint: !!acc.allowPrint,
+      allowIoApproval: !!acc.allowIoApproval,
+      allowCouponEdit: !!acc.allowCouponEdit,
       loginAt: new Date().toISOString()
     };
 
@@ -4798,15 +5289,21 @@
       return;
     }
 
+    const ioSel = document.getElementById('vcAllowIoApproval');
+    const cpSel = document.getElementById('vcAllowCouponEdit');
     const existing = findViewerAccountByMemberId(memberId);
     if (existing) {
       if (passInp) passInp.value = existing.password || '';
       if (actSel) actSel.value = existing.active ? 'true' : 'false';
       if (prtSel) prtSel.value = existing.allowPrint ? 'true' : 'false';
+      if (ioSel) ioSel.value = existing.allowIoApproval ? 'true' : 'false';
+      if (cpSel) cpSel.value = existing.allowCouponEdit ? 'true' : 'false';
     } else {
       if (passInp) passInp.value = '';
       if (actSel) actSel.value = 'true';
       if (prtSel) prtSel.value = 'true';
+      if (ioSel) ioSel.value = 'false';
+      if (cpSel) cpSel.value = 'false';
     }
   }
 
@@ -4819,8 +5316,10 @@
     const defaultPass = existing ? existing.password : '';
     const isActive = existing ? !!existing.active : true;
     const allowPrint = existing ? !!existing.allowPrint : true;
+    const allowIoApproval = existing ? !!existing.allowIoApproval : false;
+    const allowCouponEdit = existing ? !!existing.allowCouponEdit : false;
 
-    openEditModal(`ভিউয়ার পাসওয়ার্ড — ${escapeHtml(memberLabel)}`, `
+    openEditModal(`ভিউয়ার পাসওয়ার্ড ও অনুমতি — ${escapeHtml(memberLabel)}`, `
       <div class="form-group" style="margin-bottom:10px;">
         <label>সদস্যের নাম (স্বয়ংক্রিয়ভাবে আইডি হিসেবে শো করবে)</label>
         <input type="text" value="${escapeHtml(memberLabel)}" readonly style="background:#EFE7D6; font-weight:700;">
@@ -4836,11 +5335,25 @@
           <option value="false" ${!isActive ? 'selected' : ''}>নিষ্ক্রিয় (Disabled)</option>
         </select>
       </div>
-      <div class="form-group" style="margin-bottom:14px;">
+      <div class="form-group" style="margin-bottom:10px;">
         <label>প্রিন্ট অনুমতি (Print Permission)</label>
         <select id="modVcPrint">
           <option value="true" ${allowPrint ? 'selected' : ''}>অনুমোদিত (প্রিন্ট করতে পারবে)</option>
           <option value="false" ${!allowPrint ? 'selected' : ''}>নিষিদ্ধ (শুধু দেখতে পারবে)</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:10px;">
+        <label>আয়-ব্যয় এন্ট্রি রিসিভ / বাতিল অনুমতি</label>
+        <select id="modVcIoApproval">
+          <option value="true" ${allowIoApproval ? 'selected' : ''}>অনুমোদিত (রিসিভ ও বাতিল করতে পারবে)</option>
+          <option value="false" ${!allowIoApproval ? 'selected' : ''}>নিষিদ্ধ (শুধু ভিউ)</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:14px;">
+        <label>কুপন এন্ট্রি ও হিসাব এডিট অনুমতি</label>
+        <select id="modVcCouponEdit">
+          <option value="true" ${allowCouponEdit ? 'selected' : ''}>অনুমোদিত (এন্ট্রি ও এডিট করতে পারবে)</option>
+          <option value="false" ${!allowCouponEdit ? 'selected' : ''}>নিষিদ্ধ (শুধু ভিউ)</option>
         </select>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -4854,8 +5367,10 @@
     const vPass = (document.getElementById('modVcPass').value || '').trim();
     const isActive = document.getElementById('modVcActive').value === 'true';
     const allowPrint = document.getElementById('modVcPrint').value === 'true';
+    const allowIoApproval = document.getElementById('modVcIoApproval').value === 'true';
+    const allowCouponEdit = document.getElementById('modVcCouponEdit').value === 'true';
     if (!vPass) return alert('সদস্যকে পাঠানোর পাসওয়ার্ডটি লিখুন।');
-    upsertViewerAccount(memberId, vPass, isActive, allowPrint);
+    upsertViewerAccount(memberId, vPass, isActive, allowPrint, allowIoApproval, allowCouponEdit);
     closeEditModal();
   }
 
@@ -4866,13 +5381,15 @@
     const vPass = (document.getElementById('vcViewerPass').value || '').trim();
     const isActive = document.getElementById('vcViewerActive').value === 'true';
     const allowPrint = document.getElementById('vcAllowPrint').value === 'true';
+    const allowIoApproval = document.getElementById('vcAllowIoApproval')?.value === 'true';
+    const allowCouponEdit = document.getElementById('vcAllowCouponEdit')?.value === 'true';
     if (!memberId) return alert('সদস্য তালিকা থেকে একজন সদস্য নির্বাচন করুন।');
     if (!vPass) return alert('পাসওয়ার্ড দিন।');
-    upsertViewerAccount(memberId, vPass, isActive, allowPrint);
-    alert('সদস্যের নাম ও ভিউয়ার পাসওয়ার্ড সংরক্ষিত হয়েছে!');
+    upsertViewerAccount(memberId, vPass, isActive, allowPrint, allowIoApproval, allowCouponEdit);
+    alert('সদস্যের নাম, ভিউয়ার পাসওয়ার্ড ও এডিট অনুমতি সংরক্ষিত হয়েছে!');
   }
 
-  function upsertViewerAccount(memberId, password, active, allowPrint) {
+  function upsertViewerAccount(memberId, password, active, allowPrint, allowIoApproval = false, allowCouponEdit = false) {
     const mem = findMemberById(memberId);
     const memberLabel = mem ? formatMemberLabel(mem) : memberId;
 
@@ -4883,6 +5400,8 @@
       acc.password = password;
       acc.active = !!active;
       acc.allowPrint = !!allowPrint;
+      acc.allowIoApproval = !!allowIoApproval;
+      acc.allowCouponEdit = !!allowCouponEdit;
     } else {
       appData.viewerAccounts.push({
         id: 'va_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
@@ -4892,6 +5411,8 @@
         password,
         active: !!active,
         allowPrint: !!allowPrint,
+        allowIoApproval: !!allowIoApproval,
+        allowCouponEdit: !!allowCouponEdit,
         loginCount: 0,
         printCount: 0,
         lastLoginAt: '-',
@@ -4906,6 +5427,8 @@
         activeViewerSession.viewerId = memberLabel;
         activeViewerSession.memberLabel = memberLabel;
         activeViewerSession.allowPrint = !!allowPrint;
+        activeViewerSession.allowIoApproval = !!allowIoApproval;
+        activeViewerSession.allowCouponEdit = !!allowCouponEdit;
       }
       updateAdminBadge();
     }
@@ -4953,6 +5476,51 @@
       updateAdminBadge();
     }
     saveData();
+  }
+
+  function toggleViewerIoApproval(memberId) {
+    if (!isAdminLoggedIn) return;
+    const acc = findViewerAccountByMemberId(memberId);
+    if (!acc) return;
+    acc.allowIoApproval = !acc.allowIoApproval;
+    if (activeViewerSession && activeViewerSession.memberId === memberId) {
+      activeViewerSession.allowIoApproval = acc.allowIoApproval;
+      updateAdminBadge();
+    }
+    saveData();
+  }
+
+  function toggleViewerCouponEdit(memberId) {
+    if (!isAdminLoggedIn) return;
+    const acc = findViewerAccountByMemberId(memberId);
+    if (!acc) return;
+    acc.allowCouponEdit = !acc.allowCouponEdit;
+    if (activeViewerSession && activeViewerSession.memberId === memberId) {
+      activeViewerSession.allowCouponEdit = acc.allowCouponEdit;
+      updateAdminBadge();
+    }
+    saveData();
+  }
+
+  function syncViewerBodyPermissionClasses() {
+    document.body.classList.remove('viewer-can-io-approve', 'viewer-can-coupon-edit');
+    if (!isAdminLoggedIn && activeViewerSession) {
+      if (activeViewerSession.allowIoApproval) document.body.classList.add('viewer-can-io-approve');
+      if (activeViewerSession.allowCouponEdit) document.body.classList.add('viewer-can-coupon-edit');
+    }
+  }
+
+  function downloadUpdatedPortalHtml() {
+    const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'index_updated.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   }
 
   function jumpToMemberViewerCredentials() {
@@ -5137,11 +5705,15 @@
               <td>
                 ${acc.active ? '<span class="status-pill status-approved">সক্রিয়</span>' : '<span class="status-pill status-rejected">লক</span>'}
                 ${acc.allowPrint ? '<span class="status-pill status-approved">প্রিন্ট চালু</span>' : '<span class="status-pill status-pending">প্রিন্ট বন্ধ</span>'}
+                ${acc.allowIoApproval ? '<span class="status-pill status-approved">আয়-ব্যয় রিসিভ</span>' : ''}
+                ${acc.allowCouponEdit ? '<span class="status-pill status-approved">কুপন এডিট</span>' : ''}
               </td>
               <td><strong>${acc.loginCount || 0}</strong></td>
               <td><strong>${acc.printCount || 0}</strong></td>
               <td>${escapeHtml(acc.lastLoginAt || '-')}</td>
               <td class="no-print" style="display:flex; gap:4px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="toggleViewerIoApproval('${acc.memberId}')">${acc.allowIoApproval ? 'আয়-ব্যয় বন্ধ' : 'আয়-ব্যয় চালু'}</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="toggleViewerCouponEdit('${acc.memberId}')">${acc.allowCouponEdit ? 'কুপন এডিট বন্ধ' : 'কুপন এডিট চালু'}</button>
                 <button type="button" class="btn btn-outline btn-sm" onclick="toggleViewerPrintPermission('${acc.memberId}')">${acc.allowPrint ? 'প্রিন্ট বন্ধ' : 'প্রিন্ট চালু'}</button>
                 <button type="button" class="btn btn-outline btn-sm" onclick="toggleViewerActiveStatus('${acc.memberId}')">${acc.active ? 'লক' : 'আনলক'}</button>
                 <button type="button" class="btn btn-gold btn-sm" onclick="openMemberViewerModal('${acc.memberId}')">🔑</button>
@@ -5152,6 +5724,243 @@
       }
     }
   }
+</script>
+
+
+<script>
+  // =========================================================================
+  // UNIVERSAL SECTION TAB SYSTEM (Fixed :scope nth-of-type & Panel Matching)
+  // =========================================================================
+  const SECTION_TAB_CONFIGS = [
+    {
+      sectionId: 'sec-coupon-entry',
+      tabs: [
+        { id: 'ce-form', label: '🎟️ নতুন কুপন এন্ট্রি ফর্ম', match: (el) => el.classList.contains('coupon-public-box') },
+        { id: 'ce-list', label: '📋 সাম্প্রতিক কুপন ক্রয়-বিক্রয় তালিকা', match: (el) => el.classList.contains('panel') }
+      ]
+    },
+    {
+      sectionId: 'sec-entry',
+      tabs: [
+        { id: 'ex-form', label: '💸 নতুন ব্যয় / খরচ এন্ট্রি', panelIndex: 0 },
+        { id: 'ex-list', label: '📋 সাম্প্রতিক আয়-ব্যয় এন্ট্রি তালিকা', panelIndex: 1 }
+      ]
+    },
+    {
+      sectionId: 'sec-income-entry',
+      tabs: [
+        { id: 'in-form', label: '💰 নতুন আয়ের এন্ট্রি ফর্ম', panelIndex: 0 },
+        { id: 'in-list', label: '📋 সাম্প্রতিক আয়ের এন্ট্রি তালিকা', panelIndex: 1 }
+      ]
+    },
+    {
+      sectionId: 'sec-member-collection',
+      tabs: [
+        { id: 'mc-form', label: '💳 সদস্য থেকে টাকা গ্রহণ ফর্ম', panelIndex: 0 },
+        { id: 'mc-summary', label: '📋 সদস্যভিত্তিক প্রাপ্য ও বকেয়া', panelIndex: 1 },
+        { id: 'mc-history', label: '🧾 টাকা গ্রহণের ইতিহাস (রসিদ লগ)', panelIndex: 2 },
+        { id: 'mc-stats', label: '📊 সারসংক্ষেপ ও পরিসংখ্যান', match: (el) => el.classList.contains('stats-grid') }
+      ]
+    },
+    {
+      sectionId: 'sec-dashboard',
+      tabs: [
+        { id: 'db-summary', label: '📊 মূল পরিসংখ্যান ও খাতভিত্তিক হিসাব', mode: 'db-summary' },
+        { id: 'db-income', label: '💰 খাতভিত্তিক আয়', mode: 'db-income' },
+        { id: 'db-expense', label: '💸 খাতভিত্তিক ব্যয়', mode: 'db-expense' },
+        { id: 'db-all', label: '🧾 অনুমোদিত লেনদেনের বিস্তারিত', mode: 'db-all' }
+      ]
+    },
+    {
+      sectionId: 'sec-viewer-audit',
+      tabs: [
+        { id: 'va-logs', label: '🕵️ লগইন ও প্রিন্ট অ্যাক্টিভিটি লগ', panelIndex: 0 },
+        { id: 'va-creds', label: '🔑 ভিউয়ার পাসওয়ার্ড ও অনুমতি অবস্থা', panelIndex: 1 },
+        { id: 'va-stats', label: '📊 অডিট পরিসংখ্যান', match: (el) => el.classList.contains('stats-grid') }
+      ]
+    },
+    {
+      sectionId: 'sec-coupons',
+      tabs: [
+        { id: 'cp-main', label: '📊 কুপন হিসাব ও তালিকা (সদস্য/মূল্য/ক্রেতা)', match: (el) => el.id === 'couponMainViewPanel' },
+        { id: 'cp-add', label: '➕ কুপন বণ্টন / বিজ্ঞাপন / জমা এন্ট্রি', match: (el) => el.classList.contains('panel') && !['couponMainViewPanel','couponMemberPrintPanel','couponTierPrintPanel','couponBuyerLedgerPanel'].includes(el.id) }
+      ]
+    },
+    {
+      sectionId: 'sec-budget',
+      tabs: [
+        { id: 'bd-form', label: '✏️ বাজেট নির্ধারণ / আপডেট', panelIndex: 0 },
+        { id: 'bd-table', label: '📋 বাজেট বনাম প্রকৃত খরচ তুলনা', panelIndex: 1 },
+        { id: 'bd-stats', label: '📊 বাজেট পরিসংখ্যান', match: (el) => el.id === 'budgetStatsGrid' }
+      ]
+    },
+    {
+      sectionId: 'sec-sponsors',
+      tabs: [
+        { id: 'sp-list', label: '📋 স্পন্সর তালিকা', panelIndex: 1 },
+        { id: 'sp-form', label: '➕ নতুন স্পন্সর যুক্ত করুন', panelIndex: 0 }
+      ]
+    },
+    {
+      sectionId: 'sec-viewer-members',
+      tabs: [
+        { id: 'vm-all', label: '📋 সকল সদস্য তালিকা', panelIndex: 0 }
+      ]
+    },
+    {
+      sectionId: 'sec-approvals',
+      tabs: [
+        { id: 'ap-pending', label: '✅ অপেক্ষমাণ আয়-ব্যয় রিসিভ / বাতিল', panelIndex: 0 }
+      ]
+    }
+  ];
+
+  const activeSectionTabMap = {};
+
+  function getDirectPanels(sec) {
+    return Array.from(sec.children).filter(el => el.classList && el.classList.contains('panel'));
+  }
+
+  function getDirectTargets(sec, tabCfg) {
+    if (typeof tabCfg.panelIndex === 'number') {
+      const panels = getDirectPanels(sec);
+      return panels[tabCfg.panelIndex] ? [panels[tabCfg.panelIndex]] : [];
+    }
+    if (typeof tabCfg.match === 'function') {
+      return Array.from(sec.children).filter(el => tabCfg.match(el));
+    }
+    return [];
+  }
+
+  function activateUniversalSectionTab(sectionId, tabId) {
+    const sec = document.getElementById(sectionId);
+    if (!sec) return;
+    activeSectionTabMap[sectionId] = tabId;
+
+    const bar = sec.querySelector('.section-tab-bar');
+    if (bar) {
+      bar.querySelectorAll('.section-tab-btn').forEach(btn => {
+        const isActive = btn.getAttribute('data-sec-tab') === tabId;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+    }
+
+    const config = SECTION_TAB_CONFIGS.find(c => c.sectionId === sectionId);
+    if (!config) return;
+
+    if (sectionId === 'sec-dashboard') {
+      const statsEl = sec.querySelector('.stats-grid');
+      const twoColEl = sec.querySelector('.two-col');
+      const incPanel = document.getElementById('dashIncomePanel');
+      const expPanel = document.getElementById('dashExpensePanel');
+      const allTxPanel = document.getElementById('dashAllTxPanel');
+
+      if (statsEl) statsEl.style.setProperty('display', tabId === 'db-summary' ? '' : 'none', 'important');
+      if (twoColEl) twoColEl.style.setProperty('display', (tabId === 'db-summary' || tabId === 'db-income' || tabId === 'db-expense') ? '' : 'none', 'important');
+      if (incPanel) incPanel.style.setProperty('display', (tabId === 'db-summary' || tabId === 'db-income') ? '' : 'none', 'important');
+      if (expPanel) expPanel.style.setProperty('display', (tabId === 'db-summary' || tabId === 'db-expense') ? '' : 'none', 'important');
+      if (allTxPanel) allTxPanel.style.setProperty('display', tabId === 'db-all' ? '' : 'none', 'important');
+      return;
+    }
+
+    // Collect all managed direct children
+    const managedSet = new Set();
+    config.tabs.forEach(t => {
+      getDirectTargets(sec, t).forEach(el => managedSet.add(el));
+    });
+
+    // Hide all managed elements first
+    managedSet.forEach(el => {
+      el.style.setProperty('display', 'none', 'important');
+    });
+
+    // Show active tab's targets
+    const activeTab = config.tabs.find(t => t.id === tabId);
+    if (activeTab) {
+      getDirectTargets(sec, activeTab).forEach(el => {
+        el.style.removeProperty('display');
+      });
+    }
+  }
+
+  function initUniversalSectionTabs() {
+    SECTION_TAB_CONFIGS.forEach(cfg => {
+      const sec = document.getElementById(cfg.sectionId);
+      if (!sec) return;
+
+      const header = sec.querySelector('.section-header');
+      if (!header) return;
+
+      let bar = sec.querySelector('.section-tab-bar');
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.className = 'section-tab-bar no-print';
+        bar.setAttribute('role', 'tablist');
+        header.insertAdjacentElement('afterend', bar);
+      }
+      bar.innerHTML = '';
+
+      cfg.tabs.forEach((t, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'section-tab-btn' + (idx === 0 ? ' active' : '');
+        btn.setAttribute('data-sec-tab', t.id);
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', idx === 0 ? 'true' : 'false');
+        btn.innerHTML = `<span>${t.label}</span>`;
+        btn.onclick = () => activateUniversalSectionTab(cfg.sectionId, t.id);
+        bar.appendChild(btn);
+      });
+
+      const currentActive = activeSectionTabMap[cfg.sectionId] || cfg.tabs[0].id;
+      activateUniversalSectionTab(cfg.sectionId, currentActive);
+    });
+  }
+
+  function runTabInitSafely() {
+    initUniversalSectionTabs();
+  }
+
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', () => setTimeout(runTabInitSafely, 30));
+  } else {
+    setTimeout(runTabInitSafely, 30);
+  }
+  window.addEventListener('load', () => setTimeout(runTabInitSafely, 80));
+
+  // Wrap refreshAllUI so re-renders never unhide inactive tab panels
+  const _origRefreshAllUI = window.refreshAllUI;
+  if (typeof _origRefreshAllUI === 'function') {
+    window.refreshAllUI = function() {
+      _origRefreshAllUI.apply(this, arguments);
+      SECTION_TAB_CONFIGS.forEach(cfg => {
+        if (document.querySelector('#' + cfg.sectionId + ' .section-tab-bar')) {
+          const activeId = activeSectionTabMap[cfg.sectionId] || cfg.tabs[0].id;
+          activateUniversalSectionTab(cfg.sectionId, activeId);
+        }
+      });
+    };
+  }
+
+  window.addEventListener('beforeprint', () => {
+    SECTION_TAB_CONFIGS.forEach(cfg => {
+      const sec = document.getElementById(cfg.sectionId);
+      if (!sec) return;
+      Array.from(sec.children).forEach(el => {
+        if (el.classList && (el.classList.contains('panel') || el.classList.contains('stats-grid') || el.classList.contains('coupon-public-box') || el.classList.contains('two-col'))) {
+          el.style.removeProperty('display');
+        }
+      });
+    });
+  });
+
+  window.addEventListener('afterprint', () => {
+    SECTION_TAB_CONFIGS.forEach(cfg => {
+      const activeId = activeSectionTabMap[cfg.sectionId] || cfg.tabs[0].id;
+      activateUniversalSectionTab(cfg.sectionId, activeId);
+    });
+  });
 </script>
 
 </body>
