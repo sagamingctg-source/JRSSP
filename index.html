@@ -1225,7 +1225,7 @@
   <!-- SIDEBAR -->
   <nav class="sidebar no-print">
     <div class="nav-group-label">সাধারণ মেনু</div>
-    <div class="nav-item active" data-tab="coupon-entry" onclick="switchTab('coupon-entry', this)">🎟️ কুপন এন্ট্রি</div>
+    <div class="nav-item active" data-tab="coupon-entry" onclick="switchTab('coupon-entry', this)">🎟️ কুপন বিক্রি</div>
     <div class="nav-item" data-tab="entry" onclick="switchTab('entry', this)">💸 ব্যয় এন্ট্রি</div>
     <div class="nav-item" data-tab="income-entry" onclick="switchTab('income-entry', this)">💰 আয় এন্ট্রি</div>
     <div class="nav-item" data-tab="committees" onclick="switchTab('committees', this)">👥 কমিটি ও উপকমিটি</div>
@@ -1266,13 +1266,13 @@
     <!-- 1A. OPEN: PUBLIC COUPON BUYER ENTRY -->
     <section id="sec-coupon-entry" class="section active print-target">
       <div class="section-header">
-        <h2>🎟️ কুপন এন্ট্রি (ক্রেতা ও বিক্রির হিসাব)</h2>
+        <h2>🎟️ কুপন বিক্রি (ক্রেতা ও বিক্রির হিসাব)</h2>
         <button class="btn btn-gold no-print" onclick="triggerPrint('all')">🖨️ PDF / প্রিন্ট</button>
       </div>
 
       <div class="coupon-public-box no-print">
         <h3 style="color:var(--primary); margin-bottom:6px; border-bottom:1px dashed var(--gold); padding-bottom:6px;">
-          🎟️ কুপন এন্ট্রি করুন (যাদের কুপন বণ্টন করা হয়েছে — ক্রেতা ও বিক্রির হিসাব)
+          🎟️ কুপন বিক্রি করুন (যাদের কুপন বণ্টন করা হয়েছে — ক্রেতা ও বিক্রির হিসাব)
         </h3>
         <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:12px;">
           * যাদেরকে কুপন বণ্টন করা হয়েছে, ড্রপডাউন থেকে সেই সদস্যের নাম সিলেক্ট করুন, যিনি কুপন <strong>ক্রয় করছেন</strong> তার নাম লিখুন এবং <strong>কত টাকার কুপন</strong> তা সিলেক্ট করুন। সাবমিট করলে ওই সদস্যের কুপন হিসাবে <strong>বিক্রিতে স্বয়ংক্রিয়ভাবে যোগ</strong> হবে।
@@ -6056,7 +6056,7 @@
     {
       sectionId: 'sec-coupon-entry',
       tabs: [
-        { id: 'ce-form', label: '🎟️ নতুন কুপন এন্ট্রি ফর্ম', match: (el) => el.classList.contains('coupon-public-box') },
+        { id: 'ce-form', label: '🎟️ নতুন কুপন বিক্রি ফর্ম', match: (el) => el.classList.contains('coupon-public-box') },
         { id: 'ce-list', label: '📋 সাম্প্রতিক কুপন ক্রয়-বিক্রয় তালিকা', match: (el) => el.classList.contains('panel') }
       ]
     },
@@ -6352,7 +6352,7 @@
     };
 
     let htmlStr = `<div class="mobile-drawer-group">সাধারণ মেনু</div>`;
-    htmlStr += makeItem('coupon-entry', '🎟️ কুপন এন্ট্রি');
+    htmlStr += makeItem('coupon-entry', '🎟️ কুপন বিক্রি');
     htmlStr += makeItem('entry', '💸 ব্যয় এন্ট্রি');
     htmlStr += makeItem('income-entry', '💰 আয় এন্ট্রি');
     htmlStr += makeItem('committees', '👥 কমিটি ও উপকমিটি');
